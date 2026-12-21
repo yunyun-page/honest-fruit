@@ -34,23 +34,24 @@ const {
   <head>
     <meta charset="utf-8" />
     <script is:inline>
-      // 페인트 전에 테마를 확정해 깜빡임을 막는다(저장값 우선, 없으면 OS 설정).
+      // 페인트 전에 테마를 확정해 깜빡임을 막는다(저장값 우선, 없으면 OS 설정, 기본 라이트).
       try {
         var saved = window.localStorage.getItem('honestfruit-theme');
         document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
           ? saved
-          : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       } catch (e) {
-        document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121413" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ebf2e8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111111" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F5F1" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/latin.css" />
     <link rel="canonical" href={canonical} />
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />
@@ -69,20 +70,23 @@ const {
   </head>
   <body>
     <a class="skip-link" href="#main">본문 바로가기</a>
-    <header class="topbar wrap">
-      <div class="brand-area">
-        <a class="hub-link" href="https://yunyun.page" draggable="false" aria-label="윤윤 서비스 허브로 이동"><picture><source media="(prefers-color-scheme: light)" srcset="https://yunyun.page/favicon.svg" /><img class="hub-logo" src="https://yunyun.page/logo-mark.svg" alt="" width="32" height="32" draggable="false" /></picture></a>
-        <span class="brand-separator" aria-hidden="true"></span>
-        <a class="brand" href="/" draggable="false" aria-label="HonestFruit 홈"><img class="brand-logo" src="/favicon.svg" alt="" width="32" height="32" draggable="false" /><span>HonestFruit</span></a>
-      </div>
-      <div class="header-actions">
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="라이트 모드로 전환" aria-pressed="false">
-          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
-          <span data-theme-label>라이트</span>
-        </button>
-      </div>
-    </header>
+    <div class="topbar-wrap">
+      <header class="topbar wrap">
+        <div class="brand-area">
+          <a class="hub-link" href="https://yunyun.page" draggable="false" aria-label="윤윤 서비스 허브로 이동"><picture><source media="(prefers-color-scheme: light)" srcset="https://yunyun.page/favicon.svg" /><img class="hub-logo" src="https://yunyun.page/logo-mark.svg" alt="" width="32" height="32" draggable="false" /></picture></a>
+          <span class="brand-separator" aria-hidden="true"></span>
+          <a class="brand" href="/" draggable="false" aria-label="HonestFruit 홈"><img class="brand-logo" src="/favicon.svg" alt="" width="32" height="32" draggable="false" /><span>HonestFruit</span><span class="brand-sub">정직한 과일</span></a>
+        </div>
+        <div class="header-actions">
+          <a class="nav-link" href="/methodology" aria-current={Astro.url.pathname === '/methodology' ? 'page' : undefined}>측정 기준</a>
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="다크 모드로 전환" aria-pressed="false">
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
+            <span data-theme-label>다크</span>
+          </button>
+        </div>
+      </header>
+    </div>
     <slot />
     <script src="../scripts/theme.ts"></script>
   </body>

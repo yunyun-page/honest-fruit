@@ -65,38 +65,45 @@ function specRows(model: Device): [string, string][] {
 
 function nameBlock(name: string, x: number): string {
   return wrap(name).map((line, index) =>
-    `<text x="${x}" y="${178 + index * 58}" fill="#f6faf5" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700">${escapeXml(line)}</text>`,
+    `<text x="${x}" y="${178 + index * 58}" fill="#F7F5F1" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700">${escapeXml(line)}</text>`,
   ).join('\n');
 }
 
 function specBlock(model: Device, x: number): string {
   return specRows(model).map(([, value], index) =>
-    `<text x="${x}" y="${392 + index * 84}" fill="#f6faf5" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="600">${escapeXml(value)}</text>`,
+    `<text x="${x}" y="${392 + index * 84}" fill="#F7F5F1" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="600">${escapeXml(value)}</text>`,
   ).join('\n');
 }
 
 function svgFor(a: Device, b: Device): string {
   const labels = specRows(a).map(([label], index) =>
-    `<text x="72" y="${356 + index * 84}" fill="#b4c5b0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="2">${escapeXml(label)}</text>`,
+    `<text x="72" y="${356 + index * 84}" fill="#9A9A9A" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="2">${escapeXml(label)}</text>`,
   ).join('\n');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="0%" r="85%">
-      <stop offset="0" stop-color="#2a392b"/><stop offset="1" stop-color="#131d15"/>
-    </radialGradient>
+    <pattern id="halftone" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#3D3D3D" opacity="0.55" />
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111111" stop-opacity="0" />
+      <stop offset="0.7" stop-color="#111111" stop-opacity="0.92" />
+      <stop offset="1" stop-color="#111111" stop-opacity="1" />
+    </linearGradient>
   </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <text x="72" y="76" fill="#b4c5b0" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" letter-spacing="4">HONESTFRUIT</text>
-  <text x="1128" y="76" text-anchor="end" fill="#aabda3" font-family="Arial, Helvetica, sans-serif" font-size="17" letter-spacing="2">OFFICIAL SPECS</text>
-  <line x1="72" y1="104" x2="1128" y2="104" stroke="#4a5e49" stroke-width="2"/>
+  <rect width="1200" height="630" fill="#111111"/>
+  <rect width="1200" height="240" fill="url(#halftone)"/>
+  <rect width="1200" height="240" fill="url(#fade)"/>
+  <text x="72" y="76" fill="#ECE9E3" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" letter-spacing="4">HONESTFRUIT</text>
+  <text x="1128" y="76" text-anchor="end" fill="#9A9A9A" font-family="Arial, Helvetica, sans-serif" font-size="17" letter-spacing="2">OFFICIAL SPECS</text>
+  <line x1="72" y1="104" x2="1128" y2="104" stroke="#3D3D3D" stroke-width="2"/>
   ${nameBlock(a.name, 72)}
   ${nameBlock(b.name, 628)}
-  <text x="600" y="196" text-anchor="middle" fill="#c4d4bd" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="800" letter-spacing="4">VS</text>
-  <line x1="72" y1="312" x2="1128" y2="312" stroke="#4a5e49" stroke-width="2"/>
+  <text x="600" y="196" text-anchor="middle" fill="#ECE9E3" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="800" letter-spacing="4">VS</text>
+  <line x1="72" y1="312" x2="1128" y2="312" stroke="#3D3D3D" stroke-width="2"/>
   ${labels}
   ${specBlock(a, 72)}
   ${specBlock(b, 628)}
-  <text x="72" y="606" fill="#91a58a" font-family="Arial, Helvetica, sans-serif" font-size="17">OFFICIAL SPECS ONLY · UNMEASURED VALUES ARE NOT FILLED WITH ZERO</text>
+  <text x="72" y="606" fill="#9A9A9A" font-family="Arial, Helvetica, sans-serif" font-size="17">OFFICIAL SPECS ONLY · UNMEASURED VALUES ARE NOT FILLED WITH ZERO</text>
 </svg>`;
 }
 

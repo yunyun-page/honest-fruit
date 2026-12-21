@@ -4,7 +4,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import {
   COMPARISON_GROUPS, GROUP_LABEL, modelsById, subLineupLabel, modelsInGroup, defaultPairForModel,
 } from '../data/models';
-import { SITE_FALLBACK_URL } from '../data/constants';
+import { CHECKED_AT, SITE_FALLBACK_URL } from '../data/constants';
 import { measuredCoverage } from '../lib/measured';
 import { pickPrice } from '../lib/compare';
 import { isMacDevice } from '../schemas/device';
@@ -93,6 +93,7 @@ const initialSelection = (() => {
 >
     <main id="main" class="wrap page home-main">
       <section class="home-hero">
+        <p class="eyebrow">APPLE HARDWARE SPEC ARCHIVE · {modelCount} MODELS · VERIFIED {CHECKED_AT}</p>
         <h1>확인된 수치만 남긴 Apple 기기 비교</h1>
         <p class="home-lead">{modelCount}종의 공식 사양과 출처가 확인된 실측값을 나란히 비교합니다. 확인되지 않은 값은 0이나 추정으로 채우지 않고, 출처가 없는 실측 항목은 미측정으로 표시합니다.</p>
       </section>

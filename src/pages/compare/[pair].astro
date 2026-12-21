@@ -172,7 +172,10 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
   ogImageHeight="630"
 >
     <main id="main" class="wrap page compare-page">
-      <h1>{deviceA.name} <span class="h1-vs">vs</span> {deviceB.name}</h1>
+      <div class="compare-masthead">
+        <p class="eyebrow">COMPARE ARCHIVE · {GROUP_LABEL[deviceA.comparison_group].toUpperCase()}</p>
+        <h1>{deviceA.name} <span class="h1-vs">vs</span> {deviceB.name}</h1>
+      </div>
 
       <nav class="group-tabs" aria-label="기기 그룹 탭">
         {groupTabs.map((tab) => (
@@ -243,21 +246,26 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
         <noscript><p class="empty-note">기기 선택은 JavaScript가 켜져 있어야 동작합니다. 홈에서 모델을 선택해 비교를 시작할 수 있습니다.</p></noscript>
 
         <section class="verdict" id="verdict" aria-label="핵심 판정">
-          <span class="verdict-label">자동 요약</span>
-          <p class="verdict-headline">{verdict.headline}</p>
-          {verdict.points.length > 0 && (
-            <ul class="verdict-points">
-              {verdict.points.map((point) => <li>{point}</li>)}
-            </ul>
-          )}
-          {cpuArchitectureChanged && <p class="verdict-warning">CPU 코어 명칭 체계가 달라 단순 코어 수 비교에 주의하세요.</p>}
-          {verdict.workload.length > 0 && (
-            <details class="verdict-workload">
-              <summary><span>용도별 판단 보조</span><span class="verdict-chevron" aria-hidden="true"></span></summary>
-              <ul>{verdict.workload.map((note) => <li>{note}</li>)}</ul>
-            </details>
-          )}
-          <p class="verdict-note">공식 사양·실측 차이만으로 자동 생성됩니다. 주관적 점수는 사용하지 않습니다.</p>
+          <div class="verdict-head">
+            <span class="verdict-label">자동 요약</span>
+            <span class="verdict-meta">SPEC &amp; MEASURED DELTA ONLY</span>
+          </div>
+          <div class="verdict-body">
+            <p class="verdict-headline">{verdict.headline}</p>
+            {verdict.points.length > 0 && (
+              <ul class="verdict-points">
+                {verdict.points.map((point) => <li>{point}</li>)}
+              </ul>
+            )}
+            {cpuArchitectureChanged && <p class="verdict-warning">CPU 코어 명칭 체계가 달라 단순 코어 수 비교에 주의하세요.</p>}
+            {verdict.workload.length > 0 && (
+              <details class="verdict-workload">
+                <summary><span>용도별 판단 보조</span><span class="verdict-chevron" aria-hidden="true"></span></summary>
+                <ul>{verdict.workload.map((note) => <li>{note}</li>)}</ul>
+              </details>
+            )}
+            <p class="verdict-note">공식 사양·실측 차이만으로 자동 생성됩니다. 주관적 점수는 사용하지 않습니다.</p>
+          </div>
         </section>
 
         {topMetrics.length > 0 && (
@@ -367,7 +375,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                           <tr role="row" data-diff={aText !== bText ? 'true' : 'false'} data-measured={row.a.status === 'measured' || row.b.status === 'measured' ? 'true' : 'false'}>
                             <th scope="row" role="rowheader">{row.label}</th>
                             {[row.a, row.b].map((metric, i) => (
-                              <td role="cell" data-device={i === 0 ? deviceA.name : deviceB.name}>
+                              <td role="cell" class:list={[metric.status !== 'measured' && 'is-unmeasured']} data-device={i === 0 ? deviceA.name : deviceB.name}>
                                 <span class="cell-device">{i === 0 ? deviceA.name : deviceB.name}</span>
                                 <span class:list={['value', metric.status !== 'measured' && 'unknown']}>{formatMetric(metric)}</span>
                                 {metric.status === 'measured'

@@ -10,37 +10,37 @@
   </defs>
 
   
-  <rect width="512" height="512" rx="112" fill="#131d15" />
+  <rect width="512" height="512" rx="112" fill="#111111" />
 
   
-  <circle cx="256" cy="256" r="196" fill="#b4c5b0" clip-path="url(#leftHalf)" />
+  <circle cx="256" cy="256" r="196" fill="#ECE9E3" clip-path="url(#leftHalf)" />
 
   
   <g clip-path="url(#rightHalf)">
     
-    <circle cx="256" cy="256" r="196" fill="#b4c5b0" />
+    <circle cx="256" cy="256" r="196" fill="#ECE9E3" />
 
     
-    <circle cx="256" cy="256" r="168" fill="#f6faf5" stroke="#131d15" stroke-width="12" />
+    <circle cx="256" cy="256" r="168" fill="#F7F5F1" stroke="#111111" stroke-width="12" />
 
     
-    <circle cx="256" cy="256" r="142" fill="#809d7e" stroke="#131d15" stroke-width="10" />
+    <circle cx="256" cy="256" r="142" fill="#9A9A9A" stroke="#111111" stroke-width="10" />
 
     
-    <g stroke="#131d15" stroke-width="26">
+    <g stroke="#111111" stroke-width="26">
       <line x1="256" y1="256" x2="358.5" y2="153.5" />
       <line x1="256" y1="256" x2="401" y2="256" />
       <line x1="256" y1="256" x2="358.5" y2="358.5" />
     </g>
 
     
-    <g stroke="#f6faf5" stroke-width="10">
+    <g stroke="#F7F5F1" stroke-width="10">
       <line x1="256" y1="256" x2="364.9" y2="147.1" />
       <line x1="256" y1="256" x2="410" y2="256" />
       <line x1="256" y1="256" x2="364.9" y2="364.9" />
     </g>
 
     
-    <circle cx="256" cy="256" r="32" fill="#f6faf5" stroke="#131d15" stroke-width="10" />
+    <circle cx="256" cy="256" r="32" fill="#F7F5F1" stroke="#111111" stroke-width="10" />
   </g>
 </svg>

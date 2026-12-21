@@ -155,14 +155,14 @@ document.querySelector<HTMLButtonElement>('#download-card')?.addEventListener('c
   const rootStyle = getComputedStyle(document.documentElement);
   const token = (name: string, fallback: string) => rootStyle.getPropertyValue(name).trim() || fallback;
   const color = {
-    canvas: token('--color-canvas', '#121413'),
-    accent: token('--color-accent-strong', '#98b194'),
-    ink: token('--color-ink', '#e6e9e6'),
-    muted: token('--color-ink-subtle', '#a4aba6'),
-    line: token('--color-line-strong', '#424744'),
-    track: token('--color-bar-track', '#353937'),
-    win: token('--color-bar-win-to', '#b4c5b0'),
-    lose: token('--color-bar-lose-to', '#6e7470'),
+    canvas: token('--color-canvas', '#F7F5F1'),
+    accent: token('--color-accent-strong', '#3D3D3D'),
+    ink: token('--color-ink', '#111111'),
+    muted: token('--color-ink-subtle', '#5C5C5C'),
+    line: token('--color-line-strong', '#3D3D3D'),
+    track: token('--color-bar-track', '#ECE9E3'),
+    win: token('--color-bar-win-to', '#111111'),
+    lose: token('--color-bar-lose-to', '#9A9A9A'),
   };
   ctx.fillStyle = color.canvas; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = color.accent; ctx.font = '700 22px sans-serif'; ctx.fillText('HONESTFRUIT', 72, 68);
