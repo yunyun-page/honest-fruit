@@ -38,10 +38,46 @@ export function getSecurityHeaders(isProd: boolean): Readonly<Record<string, str
 
 const SECURITY_HEADERS = getSecurityHeaders(import.meta.env.PROD);
 
-export const onRequest = defineMiddleware(async (_context, next) => {
+export const HSTS = 'max-age=31536000; includeSubDomains';
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
+
+function isLoopbackHost(hostname: string): boolean {
+  const normalized = hostname.toLowerCase();
+  return LOOPBACK_HOSTS.has(normalized) || normalized.endsWith('.localhost');
+}
+
+function resolveRequestUrl(context: { url?: URL; request?: Request }): URL | null {
+  if (context.url instanceof URL) return context.url;
+  if (context.request?.url) {
+    try {
+      return new URL(context.request.url);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function shouldApplyHsts(context: { url?: URL; request?: Request }): boolean {
+  if (!import.meta.env.PROD) return false;
+
+  const url = resolveRequestUrl(context);
+  if (!url || isLoopbackHost(url.hostname)) return false;
+
+  if (url.protocol === 'https:') return true;
+
+  const forwardedProto = context.request?.headers?.get('x-forwarded-proto');
+  if (!forwardedProto) return false;
+  return forwardedProto.split(',')[0]?.trim().toLowerCase() === 'https';
+}
+
+export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next();
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     response.headers.set(name, value);
+  }
+  if (shouldApplyHsts(context)) {
+    response.headers.set('Strict-Transport-Security', HSTS);
   }
   return response;
 });

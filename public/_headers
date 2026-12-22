@@ -1,8 +1,9 @@
 # 정적·프리렌더링 에셋(dist/client/*)에 적용되는 공통 보안 헤더.
-# src/middleware.ts의 프로덕션 보안 헤더와 반드시 일치해야 하며,
+# src/middleware.ts의 프로덕션 보안 헤더(HSTS 포함)와 반드시 일치해야 하며,
 # Cache-Control은 @astrojs/cloudflare가 /_astro/* 규칙을 자동 추가하도록 여기서는 지정하지 않는다.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data: blob: https://yunyun.page; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
