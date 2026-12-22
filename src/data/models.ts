@@ -1,4 +1,4 @@
-import { DeviceSchema, isMacDevice, type ComparisonGroup, type Device, type SummaryItem } from '../schemas/device';
+import { isMacDevice, type ComparisonGroup, type Device, type SummaryItem } from '../schemas/device-types';
 import { catalogModels } from './catalog';
 import { imacModels } from './groups/imac';
 import { ipadModels } from './groups/ipad';
@@ -40,7 +40,7 @@ const sourceModels: Device[] = [
   ...catalogModels,
 ];
 
-export const models = sourceModels.map((model) => DeviceSchema.parse({
+export const models: Device[] = sourceModels.map((model) => ({
   ...model,
   summary: summaries[model.id] ?? (('facts' in model) ? (model as { facts?: SummaryItem[] }).facts ?? [] : []),
 }));

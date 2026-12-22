@@ -1,4 +1,4 @@
-import { WIFI_7 } from '../schemas/device';
+import { WIFI_7 } from '../schemas/device-types';
 import { formatStorage, sortByDifference, type ShareMetric } from './compare';
 
 export interface Verdict {

@@ -1,4 +1,4 @@
-﻿import { CHECKED_AT } from './constants';
+import { CHECKED_AT } from './constants';
 import type { CatalogSpec, Device, SummaryItem } from '../schemas/device';
 
 /* ── 신규 라인업(기존 Mac·iPhone·iPad·Watch 외) 공통 스펙 데이터 ──────────── */
@@ -69,7 +69,7 @@ function device<G extends CatalogGroup>(
     sources: options.sources ?? [source(`${name} - Apple Technical Specifications`, sourceUrl)],
     benchmarks: bench(), pricing: { prices: options.prices ?? [] }, red_flags: [], marketing_debunks: [],
     ...catalogSpec,
-  } as CatalogDeviceFor<G>; // 분산 유니언 생성은 런타임에서 DeviceSchema.parse로 최종 검증된다(models.ts).
+  } as CatalogDeviceFor<G>; // 분산 유니언 생성은 빌드·CI 시 scripts/validate-data.ts의 DeviceSchema.safeParse로 최종 검증된다.
 }
 
 export const catalogModels: Device[] = [];

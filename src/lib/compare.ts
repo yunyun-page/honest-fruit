@@ -1,4 +1,4 @@
-import { UNMEASURED_LABEL, type Device } from '../schemas/device';
+import { UNMEASURED_LABEL, type Device } from '../schemas/device-types';
 
 export type Polarity = 'higher' | 'lower' | 'neutral';
 export type Winner = 'a' | 'b' | 'tie';
