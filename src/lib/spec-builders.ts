@@ -1,5 +1,5 @@
 import { GROUP_LABEL, models, modelsById, subLineupLabel } from '../data/models';
-import { bool, chipLabel, displaySummary, finishesText, knownDate, num, priceLabel, statusLabel, storageOpts, text, weightText, yesNo } from './format';
+import { bool, buildNewestReleaseByGroup, chipLabel, displaySummary, finishesText, knownDate, num, priceLabel, statusLabel, storageOpts, text, weightText, yesNo } from './format';
 import { formatMetric, isCatalogDevice, isMacDevice, type Device, type MacDevice, type Measurement } from '../schemas/device';
 import type { ShareRow } from './compare';
 
@@ -20,13 +20,26 @@ type CatalogDevice = Extract<Device, { category_label: string }>;
 
 const DESKTOP_GROUPS = new Set(['mac-mini', 'mac-studio', 'mac-pro', 'imac']);
 
+export const defaultNewestReleaseByGroup: Map<string, string> = buildNewestReleaseByGroup(models);
+const statusLabelById = new Map<string, string>(
+  models.map((model) => [model.id, statusLabel(model, models, defaultNewestReleaseByGroup)]),
+);
+
+const resolveStatusLabel = (device: Device, newestReleaseByGroup: Map<string, string>): string => {
+  if (newestReleaseByGroup === defaultNewestReleaseByGroup && modelsById.get(device.id) === device) {
+    const cached = statusLabelById.get(device.id);
+    if (cached !== undefined) return cached;
+  }
+  return statusLabel(device, models, newestReleaseByGroup);
+};
+
 const identityRows = (a: Device, b: Device, newestReleaseByGroup: Map<string, string>): Row[] => [
   { label: '모델 식별자', a: a.model_identifier, b: b.model_identifier },
   { label: '폼팩터', a: `${GROUP_LABEL[a.comparison_group]} ${subLineupLabel(a.comparison_group, a.sub_lineup)}`, b: `${GROUP_LABEL[b.comparison_group]} ${subLineupLabel(b.comparison_group, b.sub_lineup)}` },
   { label: '칩', a: `${chipLabel(a)}`, b: `${chipLabel(b)}` },
   { label: '컷칩(빈닝)', a: yesNo(a.is_binned), b: yesNo(b.is_binned) },
   { label: '출시', a: knownDate(a.release_date), b: knownDate(b.release_date) },
-  { label: '단종', a: statusLabel(a, models, newestReleaseByGroup), b: statusLabel(b, models, newestReleaseByGroup) },
+  { label: '단종', a: resolveStatusLabel(a, newestReleaseByGroup), b: resolveStatusLabel(b, newestReleaseByGroup) },
   { label: '직전 모델', a: a.predecessor_id ? (modelsById.get(a.predecessor_id)?.name ?? a.predecessor_id) : '미지정', b: b.predecessor_id ? (modelsById.get(b.predecessor_id)?.name ?? b.predecessor_id) : '미지정' },
 ];
 

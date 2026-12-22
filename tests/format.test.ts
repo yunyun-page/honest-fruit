@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { models, modelsById } from '../src/data/models';
+import { COMPARISON_GROUPS, models, modelsById, modelsInGroup } from '../src/data/models';
 import {
   bool, buildNewestReleaseByGroup, chipLabel, eyebrowFor, finishesText, knownDate,
   monthIndex, num, shortName, statusLabel, storageOpts, text, weightText, yesNo,
@@ -60,5 +60,13 @@ test('buildNewestReleaseByGroup: 그룹별 최신 출시일', () => {
       .filter((m) => m.comparison_group === group && m.release_date !== 'unknown')
       .reduce((max, m) => (m.release_date > max ? m.release_date : max), '');
     assert.equal(newest.get(group), expected, group);
+  }
+});
+
+test('modelsInGroup: models.filter와 동일한 순서·요소를 O(1)로 반환한다', () => {
+  for (const group of COMPARISON_GROUPS) {
+    const expected = models.filter((m) => m.comparison_group === group);
+    const actual = modelsInGroup(group);
+    assert.deepEqual(actual, expected, group);
   }
 });

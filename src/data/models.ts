@@ -45,6 +45,15 @@ export const models = sourceModels.map((model) => DeviceSchema.parse({
   summary: summaries[model.id] ?? (('facts' in model) ? (model as { facts?: SummaryItem[] }).facts ?? [] : []),
 }));
 export const modelsById = new Map(models.map((model) => [model.id, model]));
+export const modelsByGroup = new Map<ComparisonGroup, Device[]>();
+for (const model of models) {
+  let list = modelsByGroup.get(model.comparison_group);
+  if (!list) {
+    list = [];
+    modelsByGroup.set(model.comparison_group, list);
+  }
+  list.push(model);
+}
 
 export const COMPARISON_GROUPS = ['macbook', 'mac-mini', 'mac-studio', 'mac-pro', 'imac', 'iphone', 'ipad', 'watch', 'airpods', 'display', 'tv', 'home', 'vision', 'airtag', 'accessories', 'silicon'] as const;
 
@@ -109,7 +118,7 @@ export function subLineupLabel(group: ComparisonGroup, sub: string): string {
 }
 
 export function modelsInGroup(group: ComparisonGroup): Device[] {
-  return models.filter((model) => model.comparison_group === group);
+  return modelsByGroup.get(group) ?? [];
 }
 
 /** 동률일 때 우선할 라인업·등급. 숫자가 작을수록 주력. */

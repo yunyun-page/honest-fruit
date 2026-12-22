@@ -2,15 +2,21 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SpecTable from '../../components/SpecTable.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
-import { models, modelsById, modelsInGroup, defaultPairForGroup, defaultPairForModel, COMPARISON_GROUPS, GROUP_LABEL, subLineupLabel } from '../../data/models';
+import { modelsById, defaultPairForGroup, defaultPairForModel, GROUP_LABEL } from '../../data/models';
 import { CHECKED_AT, SITE_FALLBACK_URL } from '../../data/constants';
-import productImageIds from '../../data/image-ids.json';
 import { formatMetric, isMacDevice } from '../../schemas/device';
 import { buildShareMetrics, formatMoney, hasCpuArchitectureChange, makePriceRow, pickPrice, priceCompareIssue, priceTypeLabel, sortByDifference } from '../../lib/compare';
 import { buildVerdict, buildWorkloadNotes } from '../../lib/verdict';
 import { deviceMeasurements } from '../../lib/measured';
-import { buildNewestReleaseByGroup, priceLabel, shortName } from '../../lib/format';
+import { priceLabel, shortName } from '../../lib/format';
 import { buildCompareSpecs, type Row } from '../../lib/spec-builders';
+import {
+  defaultNewestReleaseByGroup,
+  groupTabs,
+  pickerGroupsByCategory,
+  predecessorMapJson,
+  productImageSet,
+} from '../../lib/compare-index';
 
 export const prerender = false;
 
@@ -30,8 +36,7 @@ if (aId === bId || (deviceA.comparison_group !== deviceB.comparison_group && !al
   return Astro.redirect(fallback ? `/compare/${fallback[0].id}-vs-${fallback[1].id}` : '/', 302);
 }
 
-const newestReleaseByGroup = buildNewestReleaseByGroup(models);
-const builtSpecs = buildCompareSpecs(deviceA, deviceB, newestReleaseByGroup);
+const builtSpecs = buildCompareSpecs(deviceA, deviceB, defaultNewestReleaseByGroup);
 const { specGroups, metricGroups, keyRows } = builtSpecs;
 let shareRows = builtSpecs.shareRows;
 
@@ -139,16 +144,7 @@ const baseRamA = isMacDevice(deviceA) ? deviceA.memory.base_ram_gb : null;
 const ramOptionsB = isMacDevice(deviceB) ? deviceB.memory.available_ram_options_gb : null;
 const baseRamB = isMacDevice(deviceB) ? deviceB.memory.base_ram_gb : null;
 
-const groupTabs = COMPARISON_GROUPS.map((group) => {
-  const pair = defaultPairForGroup(group);
-  return { group, label: GROUP_LABEL[group], count: modelsInGroup(group).length, href: pair ? `/compare/${pair[0].id}-vs-${pair[1].id}` : null };
-});
-
-const productImages = new Set<string>(productImageIds);
-const predecessorMap = Object.fromEntries(models.map((m) => [m.id, m.predecessor_id ?? '']));
-const groupModels = modelsInGroup(deviceA.comparison_group).map((m) => ({ id: m.id, name: m.name, sub: m.sub_lineup, predecessor: m.predecessor_id ?? '' }));
-const subOrder = [...new Set(groupModels.map((m) => m.sub))];
-const subLabel = (sub: string) => subLineupLabel(deviceA.comparison_group, sub);
+const pickerSections = pickerGroupsByCategory.get(deviceA.comparison_group) ?? [];
 
 const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
 const siteBase = Astro.site ?? new URL(SITE_FALLBACK_URL);
@@ -202,13 +198,13 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
         </div>
       </div>
 
-      <section class="compare-shell" aria-label="기기 비교" data-share={shareData} data-predecessors={JSON.stringify(predecessorMap)}>
+      <section class="compare-shell" aria-label="기기 비교" data-share={shareData} data-predecessors={predecessorMapJson}>
         <section class="pickers" aria-label="비교 기기 선택">
           <div class="picker-stack">
             <label class="picker-field"><span>기기 A</span><select id="device-a" aria-label="기기 A 선택">
-              {subOrder.map((sub) => (
-                <optgroup label={subLabel(sub)}>
-                  {groupModels.filter((m) => m.sub === sub).map((m) => <option value={m.id} data-predecessor={m.predecessor} selected={m.id === deviceA.id}>{shortName(m.name, deviceA.comparison_group)}</option>)}
+              {pickerSections.map((section) => (
+                <optgroup label={section.label}>
+                  {section.options.map((option) => <option value={option.id} data-predecessor={option.predecessor} selected={option.id === deviceA.id}>{option.shortName}</option>)}
                 </optgroup>
               ))}
             </select></label>
@@ -221,9 +217,9 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
           <span class="versus" aria-hidden="true">VS</span>
           <div class="picker-stack">
             <label class="picker-field"><span>기기 B</span><select id="device-b" aria-label="기기 B 선택">
-              {subOrder.map((sub) => (
-                <optgroup label={subLabel(sub)}>
-                  {groupModels.filter((m) => m.sub === sub).map((m) => <option value={m.id} selected={m.id === deviceB.id}>{shortName(m.name, deviceA.comparison_group)}</option>)}
+              {pickerSections.map((section) => (
+                <optgroup label={section.label}>
+                  {section.options.map((option) => <option value={option.id} selected={option.id === deviceB.id}>{option.shortName}</option>)}
                 </optgroup>
               ))}
             </select></label>
@@ -308,13 +304,13 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
               <div class="key-grid">
                 <div class="key-vs-cell" aria-hidden="true">VS</div>
                 <div class="key-device">
-                  {productImages.has(deviceA.id)
+                  {productImageSet.has(deviceA.id)
                     ? <img class="key-device-img" src={`/images/${deviceA.id}.jpg`} alt={deviceA.name} width="112" height="80" loading="lazy" />
                     : <span class="key-device-placeholder" aria-hidden="true"><img class="key-device-icon" src={`/icons/groups/${deviceA.comparison_group}.svg`} alt="" /></span>}
                   <span class="key-name">{deviceA.name}</span>
                 </div>
                 <div class="key-device">
-                  {productImages.has(deviceB.id)
+                  {productImageSet.has(deviceB.id)
                     ? <img class="key-device-img" src={`/images/${deviceB.id}.jpg`} alt={deviceB.name} width="112" height="80" loading="lazy" />
                     : <span class="key-device-placeholder" aria-hidden="true"><img class="key-device-icon" src={`/icons/groups/${deviceB.comparison_group}.svg`} alt="" /></span>}
                   <span class="key-name key-name-b">{deviceB.name}</span>
