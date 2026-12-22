@@ -238,7 +238,7 @@ select:focus { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--co
 .home-title { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
 .home-title h2 { margin: 0; font-size: var(--text-xl); letter-spacing: -.03em; font-weight: 700; color: var(--color-ink-strong); }
 .group-measured { color: var(--color-ink-faint); font-family: var(--font-mono); font-size: var(--text-micro); font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.group-icon { display: block; width: 22px; height: 22px; flex: none; }
+.group-icon { display: block; width: 22px; height: 22px; flex: none; color: var(--color-ink-muted); }
 .group-icon-lg { width: 22px; height: 22px; }
 .home-group-body { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-3) 0 var(--space-6); }
 .home-subgroup { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -288,7 +288,7 @@ select:focus { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--co
 .group-tabs { display: flex; flex-wrap: nowrap; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--color-line); -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent); mask-image: linear-gradient(to right, black calc(100% - 24px), transparent); }
 .group-tabs::-webkit-scrollbar { display: none; }
 .group-tab { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); flex: none; min-height: 44px; margin-bottom: -1px; padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-ink-muted); font-size: var(--text-xs); font-weight: 600; line-height: 1.25; text-decoration: none; cursor: pointer; white-space: nowrap; }
-.group-tab .group-icon { width: 16px; height: 16px; }
+.group-tab .group-icon { width: 16px; height: 16px; color: inherit; }
 .group-tab:hover { color: var(--color-ink-strong); background: var(--color-surface-alt); }
 .group-tab.active { background: var(--color-surface-alt); border-bottom-color: var(--color-accent-text); color: var(--color-ink-strong); }
 .group-tab.disabled { opacity: .45; cursor: not-allowed; }
@@ -401,7 +401,7 @@ select:focus { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--co
 .key-device-img, .key-device-placeholder { width: 112px; height: 80px; border-radius: var(--radius-sm); background: var(--color-card-inset); border: 1px solid var(--color-border-card); }
 .key-device-img { object-fit: contain; }
 .key-device-placeholder { display: flex; align-items: center; justify-content: center; }
-.key-device-icon { width: 40px; height: 40px; opacity: .55; }
+.key-device-icon { width: 40px; height: 40px; opacity: .55; color: var(--color-ink-muted); }
 .key-name { font-size: var(--text-title-md); font-weight: 700; color: var(--color-ink-strong); }
 .key-name-b { color: var(--color-ink-muted); }
 .summary-grid { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
@@ -649,10 +649,6 @@ html { scrollbar-color: var(--color-control-border) var(--color-shell); scroll-p
     --color-halftone-subtle: rgba(154, 154, 154, 0.22);
     --color-halftone-unmeasured-bg: #1b1b1b;
 }
-:root[data-theme="dark"] .group-icon,
-:root[data-theme="dark"] .key-device-icon {
-  filter: invert(0.88);
-}
 
 /* ── 픽커 중간 폭: 4열 그리드는 넓은 화면에서만 ────────────────────────── */
 @media (max-width: 1023px) {
@@ -753,7 +749,7 @@ html { scrollbar-color: var(--color-control-border) var(--color-shell); scroll-p
   .spec-table, .metric-card, .flag-card, .debunk-card, .summary-card, .spec-accordion, .verdict, .std-card { border: 1px solid #999; background: #fff; break-inside: avoid; }
   .spec-table thead th { background: #eee; color: #111; }
   .spec-table tbody th[scope="row"], .value, .summary-value, .metric-value, .summary-label, .log-table .log-label { color: #111; }
-  .source, .reason, .subtle, .verdict-note, .section-note, .footer-inner p { color: #333; }
+  .source, .reason, .subtle, .verdict-note, .section-note, .footer-inner p, .group-icon, .key-device-icon { color: #333; }
   details > * { display: block !important; }
   /* 출처를 종이에서도 확인할 수 있게 URL을 병기한다. */
   .source[href]::after, .flag-source[href]::after, .debunk-source[href]::after, .source-ref-link[href]::after { content: " (" attr(href) ")"; font-size: 10px; word-break: break-all; }

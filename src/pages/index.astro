@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import GroupIcon from '../components/GroupIcon.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import {
   COMPARISON_GROUPS, GROUP_LABEL, modelsById, subLineupLabel, modelsInGroup, defaultPairForModel,
@@ -134,7 +135,7 @@ const initialSelection = (() => {
         {groups.map((group, groupIndex) => (
           <details class="home-group" open={groupIndex === 0}>
             <summary class="home-summary">
-              <span class="home-title"><img class="group-icon group-icon-lg" src={`/icons/groups/${group.group}.svg`} alt="" aria-hidden="true" /><h2 id={`home-${group.group}`}>{group.label}</h2>{group.measuredSummary && <span class="group-measured">{group.measuredSummary}</span>}</span>
+              <span class="home-title"><GroupIcon group={group.group} class="group-icon group-icon-lg" /><h2 id={`home-${group.group}`}>{group.label}</h2>{group.measuredSummary && <span class="group-measured">{group.measuredSummary}</span>}</span>
               <span class="home-chevron" aria-hidden="true"></span>
             </summary>
             <div class="home-group-body">
