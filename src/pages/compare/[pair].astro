@@ -11,6 +11,7 @@ import { buildVerdict, buildWorkloadNotes } from '../../lib/verdict';
 import { deviceMeasurements } from '../../lib/measured';
 import { buildNewestReleaseByGroup, priceLabel, shortName } from '../../lib/format';
 import { buildCompareSpecs, type Row } from '../../lib/spec-builders';
+import { BUILD_VERSION } from '../../lib/version';
 
 export const prerender = false;
 
@@ -171,7 +172,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
   ogImageWidth="1200"
   ogImageHeight="630"
 >
-    <main id="main" class="wrap page compare-page">
+    <main id="main" class="wrap page compare-page" data-build-version={BUILD_VERSION}>
       <div class="compare-masthead">
         <p class="eyebrow">COMPARE ARCHIVE · {GROUP_LABEL[deviceA.comparison_group].toUpperCase()}</p>
         <h1>{deviceA.name} <span class="h1-vs">vs</span> {deviceB.name}</h1>
