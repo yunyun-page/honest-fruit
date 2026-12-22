@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { models, modelsById } from '../src/data/models';
-import { buildCompareSpecs } from '../src/lib/spec-builders';
-import { buildNewestReleaseByGroup } from '../src/lib/format';
+import { buildCompareSpecs, defaultNewestReleaseByGroup } from '../src/lib/spec-builders';
+import { buildNewestReleaseByGroup, statusLabel } from '../src/lib/format';
 
 const newest = buildNewestReleaseByGroup(models);
 const build = (aId: string, bId: string) =>
@@ -73,4 +73,44 @@ test('Catalog 빌더: 핵심 행 없이 핵심 사양 14행, 공유 지표는 �
 test('대응 패밀리가 없는 조합은 빈 묶음을 반환한다', () => {
   const built = build('mbp-14-m6', 'iphone-17-pro');
   assert.deepEqual(built, { specGroups: [], metricGroups: [], shareRows: [], keyRows: [] });
+});
+
+test('사전 계산된 단종 상태 캐시가 미캐시 계산과 전 모델 일치한다', () => {
+  const pairs: [string, string][] = [
+    ['mbp-14-m6', 'mbp-14-m5'],
+    ['iphone-18-pro', 'iphone-17-pro'],
+    ['ipad-mini-a20-pro', 'ipad-mini-a17-pro'],
+    ['watch-ultra-3', 'watch-series-10'],
+    ['airpods-5', 'airpods-4-anc'],
+    ['mac-pro-m2-ultra', 'mac-studio-m2-ultra'],
+  ];
+  for (const [aId, bId] of pairs) {
+    const a = modelsById.get(aId)!;
+    const b = modelsById.get(bId)!;
+    const cached = buildCompareSpecs(a, b, defaultNewestReleaseByGroup);
+    const uncached = buildCompareSpecs(a, b, newest);
+    assert.deepEqual(cached, uncached, `${aId}-vs-${bId}`);
+    const statusRow = cached.specGroups[0].rows.find((r) => r.label === '단종');
+    assert.equal(statusRow?.a, statusLabel(a, models, newest), aId);
+    assert.equal(statusRow?.b, statusLabel(b, models, newest), bId);
+  }
+});
+
+test('커스텀 release 맵이나 합성 기기에는 statusLabel 폴백을 사용한다', () => {
+  const a = modelsById.get('mbp-14-m6')!;
+  const b = modelsById.get('mbp-14-m5')!;
+  // 커스텀 newestReleaseByGroup 맵으로 미래 날짜를 전달하면 현행 판정이 달라진다.
+  const farFuture = new Map(defaultNewestReleaseByGroup);
+  farFuture.set('macbook', '2099-01');
+  const withCustomMap = buildCompareSpecs(a, b, farFuture);
+  const customStatusRow = withCustomMap.specGroups[0].rows.find((r) => r.label === '단종');
+  assert.equal(customStatusRow?.a, statusLabel(a, models, farFuture));
+  assert.equal(customStatusRow?.b, statusLabel(b, models, farFuture));
+
+  // 기존 id를 재사용한 합성 기기에 discontinued_date를 덮어써도 캐시에 오염되지 않는다.
+  const syntheticA = { ...a, discontinued_date: '2026-12' };
+  const withSynthetic = buildCompareSpecs(syntheticA, b, defaultNewestReleaseByGroup);
+  const syntheticStatusRow = withSynthetic.specGroups[0].rows.find((r) => r.label === '단종');
+  assert.equal(syntheticStatusRow?.a, '2026-12');
+  assert.equal(syntheticStatusRow?.b, statusLabel(b, models, defaultNewestReleaseByGroup));
 });
