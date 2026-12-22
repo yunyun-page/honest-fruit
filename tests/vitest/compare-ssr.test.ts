@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { modelsById } from '../../src/data/models';
+import { COMPARISON_GROUPS, modelsById } from '../../src/data/models';
 import { BUILD_VERSION } from '../../src/lib/version';
 import { BASE_URL } from './global-setup';
 
@@ -59,6 +59,24 @@ describe('비교 페이지 SSR', () => {
     const response = await fetch(`${BASE_URL}/no-such-page`);
     expect(response.status).toBe(404);
     expect(await response.text()).toContain('페이지를 찾을 수 없습니다');
+  });
+
+  it('홈과 비교 페이지는 16개 그룹 아이콘을 인라인 SVG로 렌더링하고 /icons/groups/ 참조를 남기지 않는다', async () => {
+    const [homeRes, compareRes] = await Promise.all([
+      fetch(`${BASE_URL}/`),
+      fetch(`${BASE_URL}${MAC_PAIR}`),
+    ]);
+    expect(homeRes.status).toBe(200);
+    expect(compareRes.status).toBe(200);
+
+    const [homeHtml, compareHtml] = await Promise.all([homeRes.text(), compareRes.text()]);
+    expect(homeHtml).not.toContain('/icons/groups/');
+    expect(compareHtml).not.toContain('/icons/groups/');
+
+    const homeSvgs = homeHtml.match(/<svg\b[^>]*class="group-icon group-icon-lg"[^>]*>/g) ?? [];
+    const compareSvgs = compareHtml.match(/<svg\b[^>]*class="group-icon"[^>]*>/g) ?? [];
+    expect(homeSvgs).toHaveLength(COMPARISON_GROUPS.length);
+    expect(compareSvgs).toHaveLength(COMPARISON_GROUPS.length);
   });
 
   it('외부 폰트 스타일시트를 비동기 print 미디어로 로드하고 noscript 폴백을 제공하며 인라인 onload를 쓰지 않는다', async () => {

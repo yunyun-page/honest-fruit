@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import GroupIcon from '../../components/GroupIcon.astro';
 import SpecTable from '../../components/SpecTable.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import { modelsById, defaultPairForGroup, defaultPairForModel, GROUP_LABEL } from '../../data/models';
@@ -176,8 +177,8 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
       <nav class="group-tabs" aria-label="기기 그룹 탭">
         {groupTabs.map((tab) => (
           tab.href
-            ? <a class:list={['group-tab', tab.group === deviceA.comparison_group && 'active']} href={tab.href} aria-current={tab.group === deviceA.comparison_group ? 'page' : undefined}><img class="group-icon" src={`/icons/groups/${tab.group}.svg`} alt="" aria-hidden="true" />{tab.label}<span class="group-count">{tab.count}</span></a>
-            : <span class="group-tab disabled" aria-disabled="true"><img class="group-icon" src={`/icons/groups/${tab.group}.svg`} alt="" aria-hidden="true" />{tab.label}<span class="group-count">{tab.count}</span></span>
+            ? <a class:list={['group-tab', tab.group === deviceA.comparison_group && 'active']} href={tab.href} aria-current={tab.group === deviceA.comparison_group ? 'page' : undefined}><GroupIcon group={tab.group} class="group-icon" />{tab.label}<span class="group-count">{tab.count}</span></a>
+            : <span class="group-tab disabled" aria-disabled="true"><GroupIcon group={tab.group} class="group-icon" />{tab.label}<span class="group-count">{tab.count}</span></span>
         ))}
       </nav>
 
@@ -306,13 +307,13 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                 <div class="key-device">
                   {productImageSet.has(deviceA.id)
                     ? <img class="key-device-img" src={`/images/${deviceA.id}.jpg`} alt={deviceA.name} width="112" height="80" loading="lazy" />
-                    : <span class="key-device-placeholder" aria-hidden="true"><img class="key-device-icon" src={`/icons/groups/${deviceA.comparison_group}.svg`} alt="" /></span>}
+                    : <span class="key-device-placeholder" aria-hidden="true"><GroupIcon group={deviceA.comparison_group} class="key-device-icon" /></span>}
                   <span class="key-name">{deviceA.name}</span>
                 </div>
                 <div class="key-device">
                   {productImageSet.has(deviceB.id)
                     ? <img class="key-device-img" src={`/images/${deviceB.id}.jpg`} alt={deviceB.name} width="112" height="80" loading="lazy" />
-                    : <span class="key-device-placeholder" aria-hidden="true"><img class="key-device-icon" src={`/icons/groups/${deviceB.comparison_group}.svg`} alt="" /></span>}
+                    : <span class="key-device-placeholder" aria-hidden="true"><GroupIcon group={deviceB.comparison_group} class="key-device-icon" /></span>}
                   <span class="key-name key-name-b">{deviceB.name}</span>
                 </div>
               </div>
