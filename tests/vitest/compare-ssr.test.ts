@@ -47,6 +47,7 @@ describe('비교 페이지 SSR', () => {
     expect(await response.text()).toContain('페이지를 찾을 수 없습니다');
   });
 
+<<<<<<< HEAD
   it('외부 폰트 스타일시트를 비동기 print 미디어로 로드하고 noscript 폴백을 제공하며 인라인 onload를 쓰지 않는다', async () => {
     const response = await fetch(`${BASE_URL}${MAC_PAIR}`);
     expect(response.status).toBe(200);
@@ -75,5 +76,13 @@ describe('비교 페이지 SSR', () => {
 
     // 프로덕션 CSP 준수를 위해 인라인 onload 이벤트 핸들러를 사용하지 않는다.
     expect(html).not.toMatch(/\sonload\s*=/i);
+  });
+
+  it('비교 페이지 HTML은 data-predecessors를 포함하지 않고 옵션에 data-predecessor를 유지한다', async () => {
+    const response = await fetch(`${BASE_URL}/compare/mbp-14-m5-vs-mbp-14-m4`);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).not.toContain('data-predecessors=');
+    expect(html).toMatch(/<option\b[^>]*\bvalue="mbp-14-m5"[^>]*\bdata-predecessor="mbp-14-m4"[^>]*>/);
   });
 });
