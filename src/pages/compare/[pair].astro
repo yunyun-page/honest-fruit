@@ -145,7 +145,6 @@ const groupTabs = COMPARISON_GROUPS.map((group) => {
 });
 
 const productImages = new Set<string>(productImageIds);
-const predecessorMap = Object.fromEntries(models.map((m) => [m.id, m.predecessor_id ?? '']));
 const groupModels = modelsInGroup(deviceA.comparison_group).map((m) => ({ id: m.id, name: m.name, sub: m.sub_lineup, predecessor: m.predecessor_id ?? '' }));
 const subOrder = [...new Set(groupModels.map((m) => m.sub))];
 const subLabel = (sub: string) => subLineupLabel(deviceA.comparison_group, sub);
@@ -202,7 +201,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
         </div>
       </div>
 
-      <section class="compare-shell" aria-label="기기 비교" data-share={shareData} data-predecessors={JSON.stringify(predecessorMap)}>
+      <section class="compare-shell" aria-label="기기 비교" data-share={shareData}>
         <section class="pickers" aria-label="비교 기기 선택">
           <div class="picker-stack">
             <label class="picker-field"><span>기기 A</span><select id="device-a" aria-label="기기 A 선택">
