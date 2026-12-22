@@ -141,4 +141,14 @@ describe('보안 헤더 미들웨어', () => {
     )) as Response;
     expect(response.headers.get('strict-transport-security')).toBeNull();
   });
+
+  it('다음 핸들러가 설정한 Cache-Control 헤더를 덮어쓰지 않고 보존한다', async () => {
+    const cacheControl = 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800';
+    const response = (await onRequest(
+      {} as Parameters<typeof onRequest>[0],
+      async () => new Response('ok', { headers: { 'Cache-Control': cacheControl } }),
+    )) as Response;
+    expect(response.headers.get('cache-control')).toBe(cacheControl);
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+  });
 });

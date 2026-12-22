@@ -37,6 +37,8 @@ if (aId === bId || (deviceA.comparison_group !== deviceB.comparison_group && !al
   return Astro.redirect(fallback ? `/compare/${fallback[0].id}-vs-${fallback[1].id}` : '/', 302);
 }
 
+Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800');
+
 const builtSpecs = buildCompareSpecs(deviceA, deviceB, defaultNewestReleaseByGroup);
 const { specGroups, metricGroups, keyRows } = builtSpecs;
 let shareRows = builtSpecs.shareRows;
