@@ -9,27 +9,39 @@ import { defineMiddleware } from 'astro:middleware';
  * style-src의 'unsafe-inline'은 막대 너비 등 style 속성 인라인 표기에만 쓴다.
  * 개발 환경에서만 Vite HMR 프리앰블(인라인 모듈) 때문에 script-src에 'unsafe-inline'을 더한다.
  */
-const scriptSrc = import.meta.env.PROD
-  ? "script-src 'self' https://static.cloudflareinsights.com"
-  : "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com";
-const CSP = [
-  "default-src 'self'",
-  scriptSrc,
-  "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
-  "font-src 'self' https://cdn.jsdelivr.net data:",
-  "img-src 'self' data: blob: https://yunyun.page",
-  "connect-src 'self' https://cloudflareinsights.com",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'self'",
-].join('; ');
+export function buildCsp(isProd: boolean): string {
+  const scriptSrc = isProd
+    ? "script-src 'self' https://static.cloudflareinsights.com"
+    : "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com";
+  return [
+    "default-src 'self'",
+    scriptSrc,
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+    "font-src 'self' https://cdn.jsdelivr.net data:",
+    "img-src 'self' data: blob: https://yunyun.page",
+    "connect-src 'self' https://cloudflareinsights.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join('; ');
+}
+
+export function getSecurityHeaders(isProd: boolean): Readonly<Record<string, string>> {
+  return {
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Content-Security-Policy': buildCsp(isProd),
+  };
+}
+
+const SECURITY_HEADERS = getSecurityHeaders(import.meta.env.PROD);
 
 export const onRequest = defineMiddleware(async (_context, next) => {
   const response = await next();
-  response.headers.set('X-Content-Type-Options', 'nosniff');
-  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  response.headers.set('Content-Security-Policy', CSP);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    response.headers.set(name, value);
+  }
   return response;
 });
