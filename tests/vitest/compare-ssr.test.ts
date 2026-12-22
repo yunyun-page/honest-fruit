@@ -84,8 +84,8 @@ describe('비교 페이지 SSR', () => {
     expect(response.status).toBe(200);
     const html = await response.text();
 
-    const pretendardUrl = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
-    const jetbrainsMonoUrl = 'https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/latin.css';
+    const pretendardUrl = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@5c41199ea0024a9e0b2cb31735265056e5472d76/dist/web/variable/pretendardvariable-dynamic-subset.css';
+    const jetbrainsMonoUrl = 'https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/latin.css';
 
     // 두 외부 폰트 링크 모두 media="print" 및 data-async-font 속성을 가진다.
     const asyncLinkTags = html.match(/<link\b[^>]*data-async-font[^>]*>/g) ?? [];

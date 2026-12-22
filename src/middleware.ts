@@ -2,7 +2,7 @@ import { defineMiddleware } from 'astro:middleware';
 
 /**
  * 전 응답 공통 보안 헤더.
- * CSP 허용 목록 근거: 자체 에셋(_astro 번들·이미지), Pretendard 폰트(jsDelivr),
+ * CSP 허용 목록 근거: 자체 에셋(_astro 번들·이미지), Pretendard·JetBrains Mono 폰트(jsDelivr, 버전 고정 및 SRI 검증),
  * 헤더 이중 로고용 허브 로고 이미지(yunyun.page/logo-mark.svg·favicon.svg, img-src만),
  * Cloudflare 에지 주입 웹 분석 비콘(static.cloudflareinsights.com, 전송은 cloudflareinsights.com).
  * 인라인 이벤트 핸들러와 인라인 스크립트는 쓰지 않는다(페이지 스크립트는 전부 외부 번들).
