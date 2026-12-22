@@ -10,6 +10,8 @@ import { measuredCoverage } from '../lib/measured';
 import { pickPrice } from '../lib/compare';
 import { isMacDevice } from '../schemas/device-types';
 
+export const prerender = true;
+
 /* 정렬·표시용 가격: 비교 페이지와 같은 USD 기준(pickPrice)을 쓴다. 없으면 null(맨 아래). */
 const sortPrice = (model: Parameters<typeof pickPrice>[0]): number | null => pickPrice(model)?.base_price ?? null;
 

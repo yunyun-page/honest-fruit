@@ -3,6 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { SITE_FALLBACK_URL } from '../data/constants';
 
+export const prerender = true;
+
 const siteBase = Astro.site ?? new URL(SITE_FALLBACK_URL);
 const canonicalUrl = new URL('/404', siteBase).href;
 ---
