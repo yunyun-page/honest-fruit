@@ -6,6 +6,6 @@ import { CHECKED_AT } from '../data/constants';
 export const prerender = true;
 
 export const GET: APIRoute = () =>
-  new Response(JSON.stringify({ checked_at: CHECKED_AT, models }, null, 2), {
+  new Response(JSON.stringify({ checked_at: CHECKED_AT, models }), {
     headers: { 'content-type': 'application/json; charset=utf-8' },
   });
