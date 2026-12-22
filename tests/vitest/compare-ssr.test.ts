@@ -47,7 +47,6 @@ describe('비교 페이지 SSR', () => {
     expect(await response.text()).toContain('페이지를 찾을 수 없습니다');
   });
 
-<<<<<<< HEAD
   it('외부 폰트 스타일시트를 비동기 print 미디어로 로드하고 noscript 폴백을 제공하며 인라인 onload를 쓰지 않는다', async () => {
     const response = await fetch(`${BASE_URL}${MAC_PAIR}`);
     expect(response.status).toBe(200);
