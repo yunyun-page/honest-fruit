@@ -46,4 +46,34 @@ describe('비교 페이지 SSR', () => {
     expect(response.status).toBe(404);
     expect(await response.text()).toContain('페이지를 찾을 수 없습니다');
   });
+
+  it('외부 폰트 스타일시트를 비동기 print 미디어로 로드하고 noscript 폴백을 제공하며 인라인 onload를 쓰지 않는다', async () => {
+    const response = await fetch(`${BASE_URL}${MAC_PAIR}`);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+
+    const pretendardUrl = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
+    const jetbrainsMonoUrl = 'https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/latin.css';
+
+    // 두 외부 폰트 링크 모두 media="print" 및 data-async-font 속성을 가진다.
+    const asyncLinkTags = html.match(/<link\b[^>]*data-async-font[^>]*>/g) ?? [];
+    expect(asyncLinkTags).toHaveLength(2);
+    for (const url of [pretendardUrl, jetbrainsMonoUrl]) {
+      const matchingLink = asyncLinkTags.find((tag) => tag.includes(`href="${url}"`));
+      expect(matchingLink).toBeDefined();
+      expect(matchingLink).toContain('rel="stylesheet"');
+      expect(matchingLink).toContain('media="print"');
+    }
+
+    // JS 비활성화 환경을 위한 <noscript> 폴백 링크를 포함한다.
+    const noscriptMatch = html.match(/<noscript>([\s\S]*?)<\/noscript>/);
+    expect(noscriptMatch).not.toBeNull();
+    const noscriptHtml = noscriptMatch![1];
+    expect(noscriptHtml).toContain(`<link rel="stylesheet" href="${pretendardUrl}"`);
+    expect(noscriptHtml).toContain(`<link rel="stylesheet" href="${jetbrainsMonoUrl}"`);
+    expect(noscriptHtml).not.toContain('media="print"');
+
+    // 프로덕션 CSP 준수를 위해 인라인 onload 이벤트 핸들러를 사용하지 않는다.
+    expect(html).not.toMatch(/\sonload\s*=/i);
+  });
 });
