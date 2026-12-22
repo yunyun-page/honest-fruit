@@ -14,7 +14,6 @@ import {
   defaultNewestReleaseByGroup,
   groupTabs,
   pickerGroupsByCategory,
-  predecessorMapJson,
   productImageSet,
 } from '../src/lib/compare-index';
 
@@ -42,13 +41,6 @@ test('groupTabs는 전 그룹의 라벨·개수·기본쌍 링크가 미캐시 �
     };
   });
   assert.deepEqual(groupTabs, expected);
-});
-
-test('predecessorMapJson은 전 모델 predecessor_id 직렬화와 바이트 단위로 일치한다', () => {
-  const expected = JSON.stringify(
-    Object.fromEntries(models.map((m) => [m.id, m.predecessor_id ?? ''])),
-  );
-  assert.equal(predecessorMapJson, expected);
 });
 
 test('pickerGroupsByCategory는 전 그룹의 sub_lineup 순서·라벨·옵션 순서가 미캐시 계산과 일치한다', () => {

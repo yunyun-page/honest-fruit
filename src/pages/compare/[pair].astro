@@ -4,7 +4,7 @@ import SpecTable from '../../components/SpecTable.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import { modelsById, defaultPairForGroup, defaultPairForModel, GROUP_LABEL } from '../../data/models';
 import { CHECKED_AT, SITE_FALLBACK_URL } from '../../data/constants';
-import { formatMetric, isMacDevice } from '../../schemas/device';
+import { formatMetric, isMacDevice } from '../../schemas/device-types';
 import { buildShareMetrics, formatMoney, hasCpuArchitectureChange, makePriceRow, pickPrice, priceCompareIssue, priceTypeLabel, sortByDifference } from '../../lib/compare';
 import { buildVerdict, buildWorkloadNotes } from '../../lib/verdict';
 import { deviceMeasurements } from '../../lib/measured';
@@ -14,9 +14,9 @@ import {
   defaultNewestReleaseByGroup,
   groupTabs,
   pickerGroupsByCategory,
-  predecessorMapJson,
   productImageSet,
 } from '../../lib/compare-index';
+import { BUILD_VERSION } from '../../lib/version';
 
 export const prerender = false;
 
@@ -167,7 +167,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
   ogImageWidth="1200"
   ogImageHeight="630"
 >
-    <main id="main" class="wrap page compare-page">
+    <main id="main" class="wrap page compare-page" data-build-version={BUILD_VERSION}>
       <div class="compare-masthead">
         <p class="eyebrow">COMPARE ARCHIVE · {GROUP_LABEL[deviceA.comparison_group].toUpperCase()}</p>
         <h1>{deviceA.name} <span class="h1-vs">vs</span> {deviceB.name}</h1>
@@ -198,7 +198,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
         </div>
       </div>
 
-      <section class="compare-shell" aria-label="기기 비교" data-share={shareData} data-predecessors={predecessorMapJson}>
+      <section class="compare-shell" aria-label="기기 비교" data-share={shareData}>
         <section class="pickers" aria-label="비교 기기 선택">
           <div class="picker-stack">
             <label class="picker-field"><span>기기 A</span><select id="device-a" aria-label="기기 A 선택">

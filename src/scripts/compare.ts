@@ -65,10 +65,6 @@ bindFilterToggle(measuredToggle, 'measured-only');
 
 const selectA = document.querySelector<HTMLSelectElement>('#device-a');
 const selectB = document.querySelector<HTMLSelectElement>('#device-b');
-const predecessors = parseJson<Record<string, string>>(
-  document.querySelector<HTMLElement>('.compare-shell')?.dataset.predecessors,
-  {},
-);
 let lastB = selectB?.value ?? '';
 const goToPair = () => {
   if (!selectA?.value || !selectB?.value) return;
@@ -105,7 +101,7 @@ baselineToggle?.addEventListener('click', () => {
 });
 selectA?.addEventListener('change', () => {
   if (!baselineFixed) {
-    const next = predecessors[selectA.value];
+    const next = selectA.selectedOptions[0]?.dataset.predecessor;
     if (next && selectB && [...selectB.options].some((o) => o.value === next)) selectB.value = next;
   }
   goToPair();

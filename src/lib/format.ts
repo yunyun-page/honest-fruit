@@ -1,5 +1,5 @@
 import { formatAsOf, formatMoney, formatStorage, pickPrice, priceTypeLabel } from './compare';
-import { isMacDevice, type Device, type MacDevice } from '../schemas/device';
+import { isMacDevice, type Device, type MacDevice } from '../schemas/device-types';
 
 export const TIER_LABEL: Record<string, string> = { base: '기본', pro: 'Pro', max: 'Max', ultra: 'Ultra', se: 'SE' };
 

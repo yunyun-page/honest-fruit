@@ -2,12 +2,11 @@ import {
   COMPARISON_GROUPS,
   defaultPairForGroup,
   GROUP_LABEL,
-  models,
   modelsInGroup,
   subLineupLabel,
 } from '../data/models';
 import productImageIds from '../data/image-ids.json';
-import type { ComparisonGroup } from '../schemas/device';
+import type { ComparisonGroup } from '../schemas/device-types';
 import { shortName } from './format';
 import { defaultNewestReleaseByGroup } from './spec-builders';
 
@@ -44,10 +43,6 @@ export const groupTabs: GroupTab[] = COMPARISON_GROUPS.map((group) => {
     href: pair ? `/compare/${pair[0].id}-vs-${pair[1].id}` : null,
   };
 });
-
-export const predecessorMapJson: string = JSON.stringify(
-  Object.fromEntries(models.map((m) => [m.id, m.predecessor_id ?? ''])),
-);
 
 export const pickerGroupsByCategory = new Map<ComparisonGroup, PickerSection[]>(
   COMPARISON_GROUPS.map((group) => {
