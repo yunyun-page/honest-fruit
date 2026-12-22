@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { modelsById } from '../../src/data/models';
+import { BUILD_VERSION } from '../../src/lib/version';
 import { BASE_URL } from './global-setup';
 
 const MAC_PAIR = '/compare/mbp-14-m6-vs-mbp-14-m5';
@@ -14,6 +15,19 @@ describe('비교 페이지 SSR', () => {
     expect(html).toContain(modelsById.get('mbp-14-m6')!.name);
     expect(html).toContain(modelsById.get('mbp-14-m5')!.name);
     expect(html).toContain('자동 요약');
+  });
+
+  it('렌더링된 HTML에 /version.json과 일치하는 data-build-version을 포함한다', async () => {
+    const [pageRes, versionRes] = await Promise.all([
+      fetch(`${BASE_URL}${MAC_PAIR}`),
+      fetch(`${BASE_URL}/version.json`),
+    ]);
+    expect(pageRes.status).toBe(200);
+    expect(versionRes.status).toBe(200);
+    const html = await pageRes.text();
+    const { version } = (await versionRes.json()) as { version: string };
+    expect(version).toBe(BUILD_VERSION);
+    expect(html).toContain(`data-build-version="${version}"`);
   });
 
   it('역순 URL도 서빙하되 canonical은 기본 순서를 가리킨다', async () => {
