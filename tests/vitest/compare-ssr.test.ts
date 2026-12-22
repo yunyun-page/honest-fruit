@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { modelsById } from '../../src/data/models';
+import { BUILD_VERSION } from '../../src/lib/version';
 import { BASE_URL } from './global-setup';
 
 const MAC_PAIR = '/compare/mbp-14-m6-vs-mbp-14-m5';
@@ -14,6 +15,19 @@ describe('비교 페이지 SSR', () => {
     expect(html).toContain(modelsById.get('mbp-14-m6')!.name);
     expect(html).toContain(modelsById.get('mbp-14-m5')!.name);
     expect(html).toContain('자동 요약');
+  });
+
+  it('렌더링된 HTML에 /version.json과 일치하는 data-build-version을 포함한다', async () => {
+    const [pageRes, versionRes] = await Promise.all([
+      fetch(`${BASE_URL}${MAC_PAIR}`),
+      fetch(`${BASE_URL}/version.json`),
+    ]);
+    expect(pageRes.status).toBe(200);
+    expect(versionRes.status).toBe(200);
+    const html = await pageRes.text();
+    const { version } = (await versionRes.json()) as { version: string };
+    expect(version).toBe(BUILD_VERSION);
+    expect(html).toContain(`data-build-version="${version}"`);
   });
 
   it('역순 URL도 서빙하되 canonical은 기본 순서를 가리킨다', async () => {
@@ -45,5 +59,43 @@ describe('비교 페이지 SSR', () => {
     const response = await fetch(`${BASE_URL}/no-such-page`);
     expect(response.status).toBe(404);
     expect(await response.text()).toContain('페이지를 찾을 수 없습니다');
+  });
+
+  it('외부 폰트 스타일시트를 비동기 print 미디어로 로드하고 noscript 폴백을 제공하며 인라인 onload를 쓰지 않는다', async () => {
+    const response = await fetch(`${BASE_URL}${MAC_PAIR}`);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+
+    const pretendardUrl = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@5c41199ea0024a9e0b2cb31735265056e5472d76/dist/web/variable/pretendardvariable-dynamic-subset.css';
+    const jetbrainsMonoUrl = 'https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/latin.css';
+
+    // 두 외부 폰트 링크 모두 media="print" 및 data-async-font 속성을 가진다.
+    const asyncLinkTags = html.match(/<link\b[^>]*data-async-font[^>]*>/g) ?? [];
+    expect(asyncLinkTags).toHaveLength(2);
+    for (const url of [pretendardUrl, jetbrainsMonoUrl]) {
+      const matchingLink = asyncLinkTags.find((tag) => tag.includes(`href="${url}"`));
+      expect(matchingLink).toBeDefined();
+      expect(matchingLink).toContain('rel="stylesheet"');
+      expect(matchingLink).toContain('media="print"');
+    }
+
+    // JS 비활성화 환경을 위한 <noscript> 폴백 링크를 포함한다.
+    const noscriptMatch = html.match(/<noscript>([\s\S]*?)<\/noscript>/);
+    expect(noscriptMatch).not.toBeNull();
+    const noscriptHtml = noscriptMatch![1];
+    expect(noscriptHtml).toContain(`<link rel="stylesheet" href="${pretendardUrl}"`);
+    expect(noscriptHtml).toContain(`<link rel="stylesheet" href="${jetbrainsMonoUrl}"`);
+    expect(noscriptHtml).not.toContain('media="print"');
+
+    // 프로덕션 CSP 준수를 위해 인라인 onload 이벤트 핸들러를 사용하지 않는다.
+    expect(html).not.toMatch(/\sonload\s*=/i);
+  });
+
+  it('비교 페이지 HTML은 data-predecessors를 포함하지 않고 옵션에 data-predecessor를 유지한다', async () => {
+    const response = await fetch(`${BASE_URL}/compare/mbp-14-m5-vs-mbp-14-m4`);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).not.toContain('data-predecessors=');
+    expect(html).toMatch(/<option\b[^>]*\bvalue="mbp-14-m5"[^>]*\bdata-predecessor="mbp-14-m4"[^>]*>/);
   });
 });

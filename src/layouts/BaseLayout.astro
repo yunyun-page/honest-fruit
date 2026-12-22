@@ -55,13 +55,31 @@ const {
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@5c41199ea0024a9e0b2cb31735265056e5472d76/dist/web/variable/pretendardvariable-dynamic-subset.css"
       integrity="sha384-2nNKoOPayicGa+aRguOQuiZP+RqQ4G3jalfDeOgftkKD7zBM2gJXTwcFqCZltdv0"
       crossorigin="anonymous"
+      media="print"
+      data-async-font
     />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/latin.css"
       integrity="sha384-5bX8UXp2Mly/c/Hmkc11YYmkA6QsfWOkIMlMXIolPBk5p0CzCQGwvcPa2nijlVxw"
       crossorigin="anonymous"
+      media="print"
+      data-async-font
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@5c41199ea0024a9e0b2cb31735265056e5472d76/dist/web/variable/pretendardvariable-dynamic-subset.css"
+        integrity="sha384-2nNKoOPayicGa+aRguOQuiZP+RqQ4G3jalfDeOgftkKD7zBM2gJXTwcFqCZltdv0"
+        crossorigin="anonymous"
+      />
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/latin.css"
+        integrity="sha384-5bX8UXp2Mly/c/Hmkc11YYmkA6QsfWOkIMlMXIolPBk5p0CzCQGwvcPa2nijlVxw"
+        crossorigin="anonymous"
+      />
+    </noscript>
     <link rel="canonical" href={canonical} />
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />
@@ -99,5 +117,6 @@ const {
     </div>
     <slot />
     <script src="../scripts/theme.ts"></script>
+    <script src="../scripts/fonts.ts"></script>
   </body>
 </html>
