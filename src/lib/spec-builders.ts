@@ -1,6 +1,6 @@
 import { GROUP_LABEL, models, modelsById, subLineupLabel } from '../data/models';
 import { bool, chipLabel, displaySummary, finishesText, knownDate, num, priceLabel, statusLabel, storageOpts, text, weightText, yesNo } from './format';
-import { formatMetric, isCatalogDevice, isMacDevice, type Device, type MacDevice, type Measurement } from '../schemas/device';
+import { formatMetric, isCatalogDevice, isMacDevice, type Device, type MacDevice, type Measurement } from '../schemas/device-types';
 import type { ShareRow } from './compare';
 
 export type Row = { label: string; a: string; b: string };

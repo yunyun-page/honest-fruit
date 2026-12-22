@@ -1,4 +1,4 @@
-import { formatMetric, isMacDevice, type Device, type Measurement } from '../schemas/device';
+import { formatMetric, isMacDevice, type Device, type Measurement } from '../schemas/device-types';
 
 /** 모델의 실측성 항목(벤치마크·발열·배터리 등) 목록. spec-builders의 실측 행과 같은 필드를 열거한다. */
 export interface DeviceMeasurement {
