@@ -1,4 +1,16 @@
 import { z } from 'zod';
+import { RED_FLAG_CODES, WIFI_7 } from './device-types';
+
+export {
+  UNMEASURED_LABEL,
+  WIFI_7,
+  RED_FLAG_CODES,
+  isMacDevice,
+  isCatalogDevice,
+  isMeasured,
+  formatMetric,
+} from './device-types';
+export type { RedFlagCode } from './device-types';
 
 /**
  * HonestFruit 디바이스 스키마.
@@ -15,12 +27,6 @@ import { z } from 'zod';
  */
 
 const YearMonthSchema = z.string().regex(/^\d{4}-\d{2}$/, 'YYYY-MM 형식이어야 합니다.');
-
-/** 확인되지 않은 실측값·수치의 공통 표기. */
-export const UNMEASURED_LABEL = '미측정';
-
-/** Wi-Fi 7 표기. 스키마와 판정 로직이 같은 값을 사용한다. */
-export const WIFI_7 = 'Wi-Fi 7';
 
 export const MeasurementSchema = z.discriminatedUnion('status', [
   z.object({
@@ -97,22 +103,6 @@ const PricingSchema = z.object({
 });
 
 /* ── 레드플래그 & 마케팅 대조 ───────────────────────────────────────────── */
-
-export const RED_FLAG_CODES = [
-  'BANDWIDTH_NERF',
-  'SINGLE_NAND_SLOW_SSD',
-  'FANLESS_THROTTLING',
-  'CLAMSHELL_DISPLAY_LIMIT',
-  'P_CORE_REDUCTION',
-  '60HZ_DISPLAY',
-  'BINNED_CHIP',
-  'TB_PORT_CUT',
-  'RAM_TAX_HIGH',
-  // 카테고리 확장(2단계)에서 사용하는 코드. Mac 데이터에는 아직 쓰지 않는다.
-  'USB2_SPEED',
-  'SENSOR_REMOVAL',
-  'SLOW_CHARGE',
-] as const;
 
 const RedFlagSchema = z.object({
   code: z.enum(RED_FLAG_CODES),
@@ -466,7 +456,6 @@ export const DeviceSchema = z.discriminatedUnion('comparison_group', [
 ]);
 
 export type Measurement = z.infer<typeof MeasurementSchema>;
-export type RedFlagCode = (typeof RED_FLAG_CODES)[number];
 export type Device = z.infer<typeof DeviceSchema>;
 export type ComparisonGroup = Device['comparison_group'];
 
@@ -475,25 +464,3 @@ export type MacDevice = Extract<
   Device,
   { comparison_group: 'macbook' | 'mac-mini' | 'mac-studio' | 'mac-pro' | 'imac' }
 >;
-
-export function isMacDevice(device: Device): device is MacDevice {
-  return device.comparison_group === 'macbook'
-    || device.comparison_group === 'mac-mini'
-    || device.comparison_group === 'mac-studio'
-    || device.comparison_group === 'mac-pro'
-    || device.comparison_group === 'imac';
-}
-
-export function isCatalogDevice(device: Device): device is Extract<Device, { category_label: string }> {
-  return 'category_label' in device;
-}
-
-export function isMeasured(metric: Measurement): metric is Extract<Measurement, { status: 'measured' }> {
-  return metric.status === 'measured';
-}
-
-export function formatMetric(metric: Measurement, locale = 'ko-KR'): string {
-  if (metric.status === 'measured') return `${metric.value.toLocaleString(locale)} ${metric.unit}`;
-  if (metric.status === 'not_applicable') return '해당 없음';
-  return UNMEASURED_LABEL;
-}
