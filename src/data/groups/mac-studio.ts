@@ -239,7 +239,7 @@ export const macStudioModels: Device[] = [
       ...cpu('10 performance + 4 efficiency', 14, null, 10, 4, 4.51),
       gpu_cores: 32,
       hardware_ray_tracing: true,
-      dynamic_caching: null,
+      dynamic_caching: true,
       npu_cores: 16,
       npu_tops: 38,
       video_encode_engines: 2,

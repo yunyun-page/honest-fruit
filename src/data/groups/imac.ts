@@ -25,8 +25,8 @@ export const imacModels: Device[] = [
     ],
     benchmarks: bench(),
     soc: {
-      process_node_nm: null,
-      process_node_label: null,
+      process_node_nm: 2,
+      process_node_label: '2nm',
       transistor_count_billion: null,
       ...cpu('2 super + 2 performance + 6 efficiency', 10, 2, 2, 6, null),
       gpu_cores: 10,
@@ -40,7 +40,7 @@ export const imacModels: Device[] = [
       av1_hardware_decode: true,
     },
     memory: {
-      memory_type: null,
+      memory_type: 'LPDDR5X',
       memory_bandwidth_gbps: 153,
       base_ram_gb: 16,
       max_ram_gb: 24,
@@ -103,7 +103,7 @@ export const imacModels: Device[] = [
       ...cpu('4 performance + 4 efficiency', 8, null, 4, 4, 4.4),
       gpu_cores: 8,
       hardware_ray_tracing: true,
-      dynamic_caching: null,
+      dynamic_caching: true,
       npu_cores: 16,
       npu_tops: 38,
       video_encode_engines: 1,

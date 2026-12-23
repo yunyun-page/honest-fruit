@@ -89,60 +89,60 @@ function addAirPods(
 addAirPods('airpods-1st-gen', 'AirPods (1st generation)', 'base', 'Apple W1', 'W1', '2016-12', null, 'https://www.apple.com/newsroom/2016/09/apple-reinvents-the-wireless-headphones-with-airpods/', [
   ['칩', 'Apple W1'], ['드라이버', 'Apple 설계 다이내믹 드라이버'], ['배터리', '이어폰 최대 5시간 · 케이스 포함 24시간+'],
   ['무게', '이어폰 개당 4g'], ['케이스', 'Lightning 충전'], ['호환', 'Apple 기기'],
-], { connectivity: 'Bluetooth', audio: '다이내믹 드라이버', battery_hours: 5, weight_g: 4, ports: 'Lightning', compatibility: 'Apple 기기' });
+], { chip: 'Apple W1', connectivity: 'Bluetooth', audio: '다이내믹 드라이버', battery_hours: 5, weight_g: 4, ports: 'Lightning', compatibility: 'Apple 기기' });
 addAirPods('airpods-2nd-gen', 'AirPods (2nd generation)', 'base', 'Apple H1', 'H1', '2019-03', 'airpods-1st-gen', AIRPODS_COMPARE, [
   ['칩', 'Apple H1'], ['배터리', '이어폰 최대 5시간 · 케이스 포함 24시간+'], ['무게', '이어폰 개당 4g'],
   ['센서', '가속도 센서'], ['케이스', 'Wireless Charging Case 선택'], ['Bluetooth', 'Bluetooth 5.0'],
-], { connectivity: 'Bluetooth 5.0', audio: '다이내믹 드라이버', battery_hours: 5, weight_g: 4, ports: 'USB-C · Qi', compatibility: 'Apple 기기' });
+], { chip: 'Apple H1', connectivity: 'Bluetooth 5.0', audio: '다이내믹 드라이버', battery_hours: 5, weight_g: 4, ports: 'USB-C · Qi', compatibility: 'Apple 기기' });
 addAirPods('airpods-3rd-gen', 'AirPods (3rd generation)', 'base', 'Apple H1', 'H1', '2021-10', 'airpods-2nd-gen', AIRPODS_COMPARE, [
   ['칩', 'Apple H1'], ['센서', 'Force sensor'], ['배터리', '이어폰 최대 6시간 · 케이스 포함 30시간'],
   ['내구성', 'IPX4'], ['무게', '이어폰 개당 4.28g'], ['드라이버', '재설계된 스피커 시스템'],
-], { connectivity: 'Bluetooth 5.0', audio: 'Spatial Audio', battery_hours: 6, weight_g: 4.28, water_resistance: 'IPX4', ports: 'USB-C · MagSafe', compatibility: 'Apple 기기' });
+], { chip: 'Apple H1', connectivity: 'Bluetooth 5.0', audio: 'Spatial Audio', battery_hours: 6, weight_g: 4.28, water_resistance: 'IPX4', ports: 'USB-C · MagSafe', compatibility: 'Apple 기기' });
 addAirPods('airpods-4', 'AirPods 4', 'base', 'Apple H2', 'H2', '2024-09', 'airpods-3rd-gen', 'https://www.apple.com/airpods-4/specs/', [
   ['칩', 'H2'], ['드라이버', 'Custom high-excursion Apple driver'], ['배터리', '이어폰 최대 4시간 · 케이스 포함 20시간'],
   ['내구성', 'IP57'], ['무게', '이어폰 개당 4.3g'], ['오디오', 'Adaptive EQ · Spatial Audio'], ['케이스', 'USB-C Charging Case'],
-], { connectivity: 'Bluetooth 5.3', audio: 'Adaptive EQ · Personalized Spatial Audio', battery_hours: 4, weight_g: 4.3, water_resistance: 'IP57', ports: 'USB-C', compatibility: 'Apple 기기' }, 'base', 129, 'https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/');
+], { chip: 'Apple H2', connectivity: 'Bluetooth 5.3', audio: 'Adaptive EQ · Personalized Spatial Audio', battery_hours: 4, weight_g: 4.3, water_resistance: 'IP57', ports: 'USB-C', compatibility: 'Apple 기기' }, 'base', 129, 'https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/');
 addAirPods('airpods-4-anc', 'AirPods 4 with Active Noise Cancellation', 'base', 'Apple H2', 'H2', '2024-09', 'airpods-4', 'https://www.apple.com/airpods-4/specs/', [
   ['칩', 'H2'], ['노이즈 캔슬링', 'Active Noise Cancellation'], ['투명도', 'Transparency'], ['배터리', '이어폰 최대 4.5시간(ANC) · 케이스 포함 22시간'],
   ['내구성', 'IP57'], ['오디오', 'Adaptive Audio · Voice Isolation'], ['케이스', 'USB-C Charging Case'],
-], { connectivity: 'Bluetooth 5.3', audio: 'ANC · Adaptive Audio · Transparency', battery_hours: 4.5, weight_g: 4.3, water_resistance: 'IP57', ports: 'USB-C', compatibility: 'Apple 기기' }, 'base', 179, 'https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/');
+], { chip: 'Apple H2', connectivity: 'Bluetooth 5.3', audio: 'ANC · Adaptive Audio · Transparency', battery_hours: 4.5, weight_g: 4.3, water_resistance: 'IP57', ports: 'USB-C', compatibility: 'Apple 기기' }, 'base', 179, 'https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/');
 addAirPods('airpods-5', 'AirPods 5', 'base', 'Apple H2', 'H2', '2026-09', 'airpods-4-anc', 'https://www.apple.com/newsroom/2026/09/apple-introduces-airpods-5-with-best-in-class-open-ear-active-noise-cancellation/', [
   ['칩', 'H2'], ['노이즈 캔슬링', 'open-ear Active Noise Cancellation'], ['오디오', 'Custom high-excursion Apple driver · Vent system'], ['배터리', '이어폰 최대 4시간(ANC) · 케이스 포함 20시간'],
   ['내구성', 'IP57'], ['무게', '이어폰 개당 4.3g'], ['케이스', 'USB-C · Wireless Charging Case'], ['요금', '싱글 $129 · 무선 케이스 $149'],
-], { connectivity: 'Bluetooth 5.3', audio: 'Adaptive Audio · Transparency · Conversation Awareness · Live Translation', battery_hours: 4, weight_g: 4.3, water_resistance: 'IP57', ports: 'USB-C · Qi', compatibility: 'Apple 기기' }, 'base', 129);
+], { chip: 'Apple H2', connectivity: 'Bluetooth 5.3', audio: 'Adaptive Audio · Transparency · Conversation Awareness · Live Translation', battery_hours: 4, weight_g: 4.3, water_resistance: 'IP57', ports: 'USB-C · Qi', compatibility: 'Apple 기기' }, 'base', 129);
 addAirPods('airpods-pro-1', 'AirPods Pro', 'pro', 'Apple H1', 'H1', '2019-10', null, 'https://www.apple.com/newsroom/2019/10/apple-reveals-new-airpods-pro-available-october-30/', [
   ['칩', 'Apple H1'], ['노이즈 캔슬링', 'Active Noise Cancellation'], ['투명도', 'Transparency mode'], ['배터리', '이어폰 최대 4.5시간(ANC) · 케이스 포함 24시간+'],
   ['내구성', 'IPX4'], ['무게', '이어폰 개당 5.4g'], ['오디오', 'Adaptive EQ'], ['케이스', 'MagSafe 무선 충전 케이스'],
-], { connectivity: 'Bluetooth 5.0', audio: 'Adaptive EQ', battery_hours: 4.5, weight_g: 5.4, water_resistance: 'IPX4', ports: 'Lightning · Qi', compatibility: 'Apple 기기' }, 'pro', 249);
+], { chip: 'Apple H1', connectivity: 'Bluetooth 5.0', audio: 'Adaptive EQ', battery_hours: 4.5, weight_g: 5.4, water_resistance: 'IPX4', ports: 'Lightning · Qi', compatibility: 'Apple 기기' }, 'pro', 249);
 addAirPods('airpods-pro-2', 'AirPods Pro (2nd generation)', 'pro', 'Apple H2', 'H2', '2022-09', 'airpods-pro-1', 'https://www.apple.com/newsroom/2022/09/apple-announces-the-next-generation-of-airpods-pro/', [
   ['칩', 'Apple H2'], ['노이즈 캔슬링', 'Active Noise Cancellation · Adaptive Transparency'], ['센서', 'Force · accelerometer · speech accelerometer · optical'],
   ['배터리', '이어폰 최대 4.5시간(ANC) · 케이스 포함 24시간'], ['내구성', 'IP54'], ['오디오', 'Personalized Spatial Audio'], ['케이스', 'MagSafe · USB-C'],
-], { connectivity: 'Bluetooth 5.3', audio: 'Conversation Awareness · Personalized Volume', battery_hours: 4.5, water_resistance: 'IP54', ports: 'USB-C · MagSafe', compatibility: 'Apple 기기' }, 'pro', 249, 'https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/');
+], { chip: 'Apple H2', connectivity: 'Bluetooth 5.3', audio: 'Conversation Awareness · Personalized Volume', battery_hours: 4.5, weight_g: 5.3, water_resistance: 'IP54', ports: 'USB-C · MagSafe', compatibility: 'Apple 기기' }, 'pro', 249, 'https://www.apple.com/newsroom/2024/09/apple-introduces-airpods-4-and-a-hearing-health-experience-with-airpods-pro-2/');
 addAirPods('airpods-pro-3', 'AirPods Pro 3', 'pro', 'Apple H2', 'H2', '2025-09', 'airpods-pro-2', 'https://www.apple.com/newsroom/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/', [
   ['칩', 'Apple H2'], ['노이즈 캔슬링', 'ANC · Adaptive Audio · Transparency'], ['센서', 'heart rate · inward mic · accelerometer · speech accelerometer · skin detect'],
   ['배터리', '이어폰 최대 8시간(ANC) · 케이스 포함 24시간'], ['내구성', 'IP57'], ['오디오', 'Personalized Spatial Audio · Live Translation'], ['케이스', 'MagSafe Charging Case (USB-C)'],
-], { connectivity: 'Bluetooth 5.3', audio: 'Adaptive Audio · Conversation Awareness · Voice Isolation', battery_hours: 8, water_resistance: 'IP57', ports: 'USB-C · MagSafe', compatibility: 'Apple 기기' }, 'pro', 249);
+], { chip: 'Apple H2', connectivity: 'Bluetooth 5.3', audio: 'Adaptive Audio · Conversation Awareness · Voice Isolation', battery_hours: 8, water_resistance: 'IP57', ports: 'USB-C · MagSafe', compatibility: 'Apple 기기' }, 'pro', 249);
 addAirPods('airpods-max-1', 'AirPods Max', 'max', 'Apple H1', 'H1', '2020-12', null, 'https://www.apple.com/newsroom/2020/12/apple-introduces-airpods-max-the-magic-of-airpods-in-a-stunning-over-ear-design/', [
   ['칩', 'Apple H1 (each ear cup)'], ['배터리', '최대 20시간 청취'], ['무게', '386.2g'], ['오디오', 'Spatial Audio · Adaptive EQ'],
   ['마이크', '9개'], ['센서', 'Digital Crown · optical · position · case-detect'], ['충전', 'USB-C · Smart Case 보관'], ['USB-C', '최신 세대'],
-], { connectivity: 'Bluetooth 5.0 · USB-C', audio: 'Personalized Spatial Audio · Transparency', battery_hours: 20, weight_g: 386.2, ports: 'USB-C', compatibility: 'Apple 기기' }, 'max', 549);
+], { chip: 'Apple H1 (each ear cup)', connectivity: 'Bluetooth 5.0 · USB-C', audio: 'Personalized Spatial Audio · Transparency', battery_hours: 20, weight_g: 386.2, ports: 'USB-C', compatibility: 'Apple 기기' }, 'max', 549);
 addAirPods('airpods-max-2', 'AirPods Max 2', 'max', 'Apple H2', 'H2', '2026-03', 'airpods-max-1', 'https://www.apple.com/newsroom/2026/03/apple-introduces-airpods-max-2-powered-by-h2/', [
   ['칩', 'Apple H2 (each ear cup)'], ['배터리', '최대 20시간 청취'], ['무게', '386.2g'], ['오디오', 'Adaptive Audio · Transparency · Spatial Audio'],
   ['노이즈 캔슬링', 'ANC 향상'], ['충전', '5분 충전 → 약 1.5시간'], ['마이크', '9개'], ['Lossless', 'USB-C Lossless + ultra-low latency'],
-], { connectivity: 'Bluetooth 5.3', audio: 'Personalized Spatial Audio · Live Translation', battery_hours: 20, weight_g: 386.2, ports: 'USB-C', compatibility: 'Apple 기기' }, 'max', 549);
+], { chip: 'Apple H2 (each ear cup)', connectivity: 'Bluetooth 5.3', audio: 'Personalized Spatial Audio · Live Translation', battery_hours: 20, weight_g: 386.2, ports: 'USB-C', compatibility: 'Apple 기기' }, 'max', 549);
 
 /* ── Display ─────────────────────────────────────────────────────────────── */
 catalogModels.push(device('studio-display-2026', 'Studio Display', 'display', 'studio', '해당 없음', 'UNKNOWN', '2026-03', 'https://www.apple.com/studio-display/specs/', spec('Display', [
   ['패널', '27" 5K Retina'], ['해상도', '5120×2880 (218 ppi)'], ['밝기', '600 nits'], ['주사율', '60Hz'], ['포트', 'Thunderbolt 5 ×2 + USB-C ×2'],
   ['카메라', 'Center Stage 1080p FaceTime HD'], ['마이크', '3-mic + speaker'], ['가격', '스탠드 포함 $1,599'],
-], { display: '27" 5K Retina', resolution: '5120×2880', brightness_nits: 600, refresh_hz: 60, ports: 'Thunderbolt 5 · USB-C · 96W', }), {
+], { display: '27" 5K Retina', resolution: '5120×2880', brightness_nits: 600, refresh_hz: 60, ports: 'Thunderbolt 5 · USB-C · 96W', compatibility: 'Mac (Thunderbolt 3 이상)' }), {
   sources: [source('Apple Studio Display Tech Specs', 'https://www.apple.com/studio-display/specs/'), source('Apple Newsroom Studio Display 2026', 'https://www.apple.com/newsroom/2026/03/apple-unveils-new-studio-display-and-all-new-studio-display-xdr/')],
   prices: [price(1599, 'https://www.apple.com/newsroom/2026/03/apple-unveils-new-studio-display-and-all-new-studio-display-xdr/')],
 }));
 catalogModels.push(device('studio-display-xdr-2026', 'Studio Display XDR', 'display', 'pro', '해당 없음', 'UNKNOWN', '2026-03', 'https://www.apple.com/studio-display-xdr/specs/', spec('Display', [
   ['패널', '27" 5K Retina XDR'], ['해상도', '5120×2880 (218 ppi)'], ['밝기', 'SDR 1000 nits · HDR 2000 nits'], ['주사율', '120Hz · Adaptive Sync'],
   ['포트', 'Thunderbolt 5 ×2 + USB-C ×2'], ['스탠드', 'tilt + height · nano-texture 선택'], ['가격', '스탠드 포함 $3,299'], ['카메라', 'Center Stage'],
-], { display: '27" 5K Retina XDR', resolution: '5120×2880', brightness_nits: 1000, refresh_hz: 120, ports: 'Thunderbolt 5 · USB-C · 140W', }), {
+], { display: '27" 5K Retina XDR', resolution: '5120×2880', brightness_nits: 1000, refresh_hz: 120, ports: 'Thunderbolt 5 · USB-C · 140W', compatibility: 'Mac (Thunderbolt 3 이상)' }), {
   chipTier: 'pro',
   sources: [source('Apple Studio Display XDR Tech Specs', 'https://www.apple.com/studio-display-xdr/specs/'), source('Apple Newsroom Studio Display XDR', 'https://www.apple.com/newsroom/2026/03/apple-unveils-new-studio-display-and-all-new-studio-display-xdr/')],
   prices: [price(3299, 'https://www.apple.com/newsroom/2026/03/apple-unveils-new-studio-display-and-all-new-studio-display-xdr/')],
@@ -150,11 +150,11 @@ catalogModels.push(device('studio-display-xdr-2026', 'Studio Display XDR', 'disp
 catalogModels.push(device('studio-display-2022', 'Studio Display (2022)', 'display', 'studio', '해당 없음', 'UNKNOWN', '2022-03', 'https://www.apple.com/newsroom/2022/03/apple-unveils-all-new-mac-studio-and-studio-display/', spec('Display', [
   ['패널', '27" 5K Retina'], ['해상도', '5120×2880'], ['밝기', '600 nits'], ['주사율', '60Hz'], ['포트', 'Thunderbolt · USB-C · 96W'],
   ['출시', '2022-03'], ['후속', 'Studio Display (2026)'], ['출처', 'Apple 뉴스룸'],
-], { display: '27" 5K', resolution: '5120×2880', brightness_nits: 600, refresh_hz: 60 })));
+], { display: '27" 5K', resolution: '5120×2880', brightness_nits: 600, refresh_hz: 60, ports: 'Thunderbolt · USB-C · 96W', compatibility: 'Mac (Thunderbolt 3 이상)' })));
 catalogModels.push(device('pro-display-xdr', 'Pro Display XDR', 'display', 'pro', '해당 없음', 'UNKNOWN', '2019-12', 'https://www.apple.com/newsroom/2019/06/apple-unveils-powerful-all-new-mac-pro-and-groundbreaking-pro-display-xdr/', spec('Display', [
   ['패널', '32" Retina 6K XDR'], ['해상도', '6016×3384 (218 ppi)'], ['밝기', 'SDR 1000 nits · HDR 1600 nits'], ['대비', '1,000,000:1'],
   ['주사율', '60Hz'], ['가격', '$4,999 · 스탠드 별도'], ['출처', 'Apple Newsroom'], ['후속', 'Studio Display XDR (2026)'],
-], { display: '32" 6K XDR', resolution: '6016×3384', brightness_nits: 1000, refresh_hz: 60, ports: 'USB-C · Thunderbolt' }), {
+], { display: '32" 6K XDR', resolution: '6016×3384', brightness_nits: 1000, refresh_hz: 60, ports: 'USB-C · Thunderbolt', compatibility: 'Mac (Thunderbolt 3 이상)' }), {
   prices: [price(4999, 'https://www.apple.com/newsroom/2019/06/apple-unveils-powerful-all-new-mac-pro-and-groundbreaking-pro-display-xdr/')],
 }));
 
@@ -165,24 +165,24 @@ const tvShared: [string, string][] = [
 ];
 catalogModels.push(device('apple-tv-4k-4th-gen', 'Apple TV 4K (4th generation)', 'tv', '4k', 'Apple A19', 'A19', '2026-10', 'https://www.apple.com/apple-tv-4k/specs/', spec('TV', [
   ...tvShared, ['칩', 'Apple A19'], ['용량', '128GB'], ['Wi-Fi', 'Wi-Fi 7'], ['가격', '$299'],
-], { chip: 'Apple A19', connectivity: 'Wi-Fi 7 · Gigabit Ethernet · Bluetooth 6 · Thread', display: '4K HDR', ports: 'Gigabit Ethernet · HDMI 2.1' }), {
+], { chip: 'Apple A19', connectivity: 'Wi-Fi 7 · Gigabit Ethernet · Bluetooth 6 · Thread', display: '4K HDR', resolution: '4K HDR', audio: 'Dolby Atmos · FLAC · Dolby Digital Plus', ports: 'Gigabit Ethernet · HDMI 2.1', compatibility: 'TV (HDMI 입력)' }), {
   predecessorId: 'apple-tv-4k-3rd-gen',
   prices: [price(299, 'https://www.apple.com/newsroom/2026/10/apple-unveils-the-new-apple-tv-4k/')],
   sources: [source('Apple TV 4K Tech Specs', 'https://www.apple.com/apple-tv-4k/specs/'), source('Apple Newsroom Apple TV 4K 2026', 'https://www.apple.com/newsroom/2026/10/apple-unveils-the-new-apple-tv-4k/')],
 }));
 catalogModels.push(device('apple-tv-4k-3rd-gen', 'Apple TV 4K (3rd generation)', 'tv', '4k', 'Apple A15 Bionic', 'A15', '2022-10', 'https://www.apple.com/newsroom/2022/10/apple-introduces-the-powerful-next-generation-apple-tv-4k/', spec('TV', [
   ...tvShared, ['칩', 'A15 Bionic'], ['용량', '64GB / 128GB'], ['Wi-Fi', 'Wi-Fi + Ethernet'], ['가격(출시)', '$129'],
-], { chip: 'Apple A15 Bionic', connectivity: 'Wi-Fi · Gigabit Ethernet · Bluetooth · Thread', display: '4K HDR', ports: 'Gigabit Ethernet · HDMI 2.1' }), { predecessorId: 'apple-tv-4k-2nd-gen', prices: [price(129, 'https://www.apple.com/newsroom/2022/10/apple-introduces-the-powerful-next-generation-apple-tv-4k/')] }));
+], { chip: 'Apple A15 Bionic', connectivity: 'Wi-Fi · Gigabit Ethernet · Bluetooth · Thread', display: '4K HDR', resolution: '4K HDR', audio: 'Dolby Atmos · FLAC · Dolby Digital Plus', ports: 'Gigabit Ethernet · HDMI 2.1', compatibility: 'TV (HDMI 입력)' }), { predecessorId: 'apple-tv-4k-2nd-gen', prices: [price(129, 'https://www.apple.com/newsroom/2022/10/apple-introduces-the-powerful-next-generation-apple-tv-4k/')] }));
 catalogModels.push(device('apple-tv-4k-2nd-gen', 'Apple TV 4K (2nd generation)', 'tv', '4k', 'Apple A12 Bionic', 'A12', '2021-04', 'https://www.apple.com/newsroom/2021/04/apple-unveils-the-next-generation-of-apple-tv-4k/', spec('TV', [
   ...tvShared, ['칩', 'A12 Bionic'], ['용량', '32GB / 64GB'], ['Wi-Fi', 'Wi-Fi 5 + Ethernet'], ['가격(출시)', '$179'],
-], { chip: 'Apple A12 Bionic', connectivity: 'Wi-Fi 5 · Gigabit Ethernet · Bluetooth', display: '4K HDR', ports: 'Gigabit Ethernet · HDMI' }), { predecessorId: 'apple-tv-4k-1st-gen', prices: [price(179, 'https://www.apple.com/newsroom/2021/04/apple-unveils-the-next-generation-of-apple-tv-4k/')] }));
+], { chip: 'Apple A12 Bionic', connectivity: 'Wi-Fi 5 · Gigabit Ethernet · Bluetooth', display: '4K HDR', resolution: '4K HDR', audio: 'Dolby Atmos · FLAC · Dolby Digital Plus', ports: 'Gigabit Ethernet · HDMI', compatibility: 'TV (HDMI 입력)' }), { predecessorId: 'apple-tv-4k-1st-gen', prices: [price(179, 'https://www.apple.com/newsroom/2021/04/apple-unveils-the-next-generation-of-apple-tv-4k/')] }));
 catalogModels.push(device('apple-tv-4k-1st-gen', 'Apple TV 4K (1st generation)', 'tv', '4k', 'Apple A10 Fusion', 'A10', '2017-09', 'https://www.apple.com/apple-tv-4k/', spec('TV', [
   ...tvShared, ['칩', 'A10 Fusion'], ['용량', '32GB'], ['Wi-Fi', 'Wi-Fi 5 + Ethernet'], ['출시', '2017-09'],
-], { chip: 'Apple A10 Fusion', connectivity: 'Wi-Fi 5 · Gigabit Ethernet · Bluetooth', display: '4K HDR', ports: 'Gigabit Ethernet · HDMI' })));
+], { chip: 'Apple A10 Fusion', connectivity: 'Wi-Fi 5 · Gigabit Ethernet · Bluetooth', display: '4K HDR', resolution: '4K HDR', audio: 'Dolby Atmos · FLAC · Dolby Digital Plus', ports: 'Gigabit Ethernet · HDMI', compatibility: 'TV (HDMI 입력)' })));
 catalogModels.push(device('apple-tv-hd', 'Apple TV HD', 'tv', 'hd', 'Apple A8', 'A8', '2015-10', 'https://www.apple.com/apple-tv-4k/', spec('TV', [
   ['해상도', '1080p'], ['비디오', 'H.264 · H.263'], ['오디오', 'Dolby Digital 5.1'], ['포트', 'HDMI · Ethernet'], ['Wi-Fi', 'Wi-Fi 4'],
   ['리모트', 'Siri Remote'], ['용량', '32GB'], ['출처', 'Apple 공식'],
-], { display: '1080p', ports: 'HDMI · Ethernet', connectivity: 'Wi-Fi 4 · Bluetooth · Ethernet' })));
+], { chip: 'Apple A8', display: '1080p', resolution: '1080p', audio: 'Dolby Digital 5.1', ports: 'HDMI · Ethernet', connectivity: 'Wi-Fi 4 · Bluetooth · Ethernet', compatibility: 'TV (HDMI 입력)' })));
 // 가격 출처는 스펙 페이지가 아니라 가격을 명시한 Apple 뉴스룸 발표로 연결한다(생성 시점에 명시).
 // Apple TV HD 출시 가격은 2021년 지원 문서가 아닌 Apple 뉴스룸 동시 발표 기준으로 분리 검증 중이라 등록하지 않는다.
 
@@ -190,41 +190,41 @@ catalogModels.push(device('apple-tv-hd', 'Apple TV HD', 'tv', 'hd', 'Apple A8', 
 catalogModels.push(device('homepod-mini-1st-gen', 'HomePod mini', 'home', 'mini', 'Apple S5', 'S5', '2020-11', 'https://www.apple.com/newsroom/2020/10/apple-introduces-homepod-mini-a-powerful-smart-speaker-with-amazing-sound/', spec('HomePod', [
   ['오디오', 'Full-range driver + dual passive radiators'], ['마이크', '3-mic far-field Siri'], ['Siri', 'Hey Siri'], ['AirPlay', 'Multiroom · stereo pair'],
   ['센서', 'temperature · humidity'], ['Bluetooth', 'Bluetooth 5.0'], ['무게', '335g'], ['크기', '3.9 × 3.3 inches'],
-], { audio: '360° sound field · Computational audio', connectivity: 'Wi-Fi 4 · Bluetooth 5.0 · Thread · Ultra Wideband', weight_g: 335 }), { prices: [price(99, 'https://www.apple.com/newsroom/2020/10/apple-introduces-homepod-mini-a-powerful-smart-speaker-with-amazing-sound/')] }));
+], { chip: 'Apple S5', audio: '360° sound field · Computational audio', connectivity: 'Wi-Fi 4 · Bluetooth 5.0 · Thread · Ultra Wideband', weight_g: 335, ports: '해당 없음', compatibility: 'Apple 기기 (AirPlay)' }), { prices: [price(99, 'https://www.apple.com/newsroom/2020/10/apple-introduces-homepod-mini-a-powerful-smart-speaker-with-amazing-sound/')] }));
 catalogModels.push(device('homepod-mini-2', 'HomePod mini (2nd generation)', 'home', 'mini', 'Apple S10', 'S10', '2026-10', 'https://www.apple.com/newsroom/2026/10/apple-announces-the-next-generation-of-homepod-mini/', spec('HomePod', [
   ['오디오', 'Full-range driver + dual passive radiators'], ['Siri', 'Siri AI (future software update)'], ['AirPlay', 'Multiroom · stereo pair · surround'], ['색상', 'White · Pink · Green · Blue · Midnight'],
   ['센서', 'temperature · humidity · sound recognition'], ['Bluetooth', 'Bluetooth 6'], ['무게', '335g'], ['가격', '$149'],
-], { audio: '360° sound field · Computational audio', connectivity: 'Wi-Fi 6E · Bluetooth 6 · Thread · Ultra Wideband', weight_g: 335 }), { predecessorId: 'homepod-mini-1st-gen', prices: [price(149, 'https://www.apple.com/newsroom/2026/10/apple-announces-the-next-generation-of-homepod-mini/')] }));
+], { chip: 'Apple S10', audio: '360° sound field · Computational audio', connectivity: 'Wi-Fi 6E · Bluetooth 6 · Thread · Ultra Wideband', weight_g: 335, ports: '해당 없음', compatibility: 'Apple 기기 (AirPlay)' }), { predecessorId: 'homepod-mini-1st-gen', prices: [price(149, 'https://www.apple.com/newsroom/2026/10/apple-announces-the-next-generation-of-homepod-mini/')] }));
 catalogModels.push(device('homepod-1st-gen', 'HomePod', 'home', 'full', 'Apple A8', 'A8', '2018-02', 'https://www.apple.com/newsroom/2018/01/homepod-arrives-february-9-available-to-order-this-friday/', spec('HomePod', [
   ['오디오', 'High-excursion woofer + 7 beam-forming tweeters'], ['Siri', 'Siri'], ['AirPlay', 'Multiroom'], ['마이크', '6-mic array'],
   ['공간 인식', 'Room sensing'], ['Wi-Fi', 'Wi-Fi'], ['Bluetooth', 'Bluetooth 5.0'], ['출처', 'Apple Newsroom'],
-], { audio: 'Spatial Audio · room sensing', connectivity: 'Wi-Fi · Bluetooth · AirPlay' })));
+], { chip: 'Apple A8', audio: 'Spatial Audio · room sensing', connectivity: 'Wi-Fi · Bluetooth · AirPlay', ports: '해당 없음', battery_hours: null, weight_g: 2500, compatibility: 'Apple 기기 (AirPlay)' })));
 catalogModels.push(device('homepod-2nd-gen', 'HomePod (2nd generation)', 'home', 'full', 'Apple S7', 'S7', '2023-01', 'https://www.apple.com/newsroom/2023/01/apple-introduces-the-new-homepod-with-breakthrough-sound-and-intelligence/', spec('HomePod', [
   ['오디오', 'woofers + full-range drivers'], ['Siri', 'Siri'], ['AirPlay', 'Multiroom · stereo pair · surround'], ['마이크', '7-mic array'],
   ['센서', 'temperature · humidity'], ['Wi-Fi', 'Wi-Fi'], ['Bluetooth', 'Bluetooth'], ['가격', '$299'], ['색상', 'White · Midnight'],
-], { audio: 'Spatial Audio · Room sensing · Sound Recognition', connectivity: 'Wi-Fi · Bluetooth · Thread · Ultra Wideband' }), { predecessorId: 'homepod-1st-gen', prices: [price(299, 'https://www.apple.com/newsroom/2023/01/apple-introduces-the-new-homepod-with-breakthrough-sound-and-intelligence/')] }));
+], { chip: 'Apple S7 + U1', audio: 'Spatial Audio · Room sensing · Sound Recognition', connectivity: 'Wi-Fi 4 (802.11n) · Bluetooth 5.0 · Thread · Ultra Wideband', weight_g: 2300, ports: '해당 없음', compatibility: 'Apple 기기 (AirPlay)' }), { predecessorId: 'homepod-1st-gen', prices: [price(299, 'https://www.apple.com/newsroom/2023/01/apple-introduces-the-new-homepod-with-breakthrough-sound-and-intelligence/')] }));
 
 /* ── Vision ──────────────────────────────────────────────────────────────── */
 catalogModels.push(device('vision-pro-m3', 'Apple Vision Pro (M3)', 'vision', 'pro', 'Apple M3', 'M3', '2024-02', 'https://www.apple.com/apple-vision-pro/specs/', spec('Vision', [
   ['칩', 'Apple M3 + R1'], ['디스플레이', '3D micro-OLED'], ['주사율', '90 / 96 / 100 / 120Hz'], ['배터리', '최대 2.5h · 동영상 3h'],
   ['카메라', '12MP ×2'], ['센서', 'IMU · LiDAR · flicker · ambient light'], ['오디오', 'Spatial Audio'], ['가격', '$3,499'], ['기억용량', '256GB / 512GB / 1TB'],
-], { chip: 'Apple M3 + R1', display: '3D', refresh_hz: 120, battery_hours: 2.5, weight_g: 600, audio: 'Spatial Audio with dynamic head tracking', connectivity: 'Wi-Fi 6E · Bluetooth 5.3' }), { chipTier: 'pro', prices: [price(3499, 'https://www.apple.com/newsroom/2024/01/apple-vision-pro-available-in-the-us-on-february-2/')] }));
+], { chip: 'Apple M3 + R1', display: '3D', refresh_hz: 120, battery_hours: 2.5, weight_g: 600, audio: 'Spatial Audio with dynamic head tracking', connectivity: 'Wi-Fi 6E · Bluetooth 5.3', compatibility: 'Apple 기기' }), { chipTier: 'pro', prices: [price(3499, 'https://www.apple.com/newsroom/2024/01/apple-vision-pro-available-in-the-us-on-february-2/')] }));
 catalogModels.push(device('vision-pro-m5', 'Apple Vision Pro (M5)', 'vision', 'pro', 'Apple M5', 'M5', '2025-10', 'https://www.apple.com/newsroom/2025/10/apple-vision-pro-upgraded-with-the-m5-chip-and-dual-knit-band/', spec('Vision', [
   ['칩', 'Apple M5 + R1'], ['디스플레이', '3D'], ['배터리', '최대 2.5h · 동영상 3h'], ['밴드', 'Dual Knit Band'], ['가격', '$3,499'],
   ['기억용량', '256GB / 512GB / 1TB'], ['카메라', '12MP ×2'], ['센서', 'IMU · Optic ID · flicker · ambient light'],
-], { chip: 'Apple M5 + R1', display: '3D', refresh_hz: 120, battery_hours: 2.5, weight_g: 600, audio: 'Spatial Audio', connectivity: 'Wi-Fi · Bluetooth' }), { chipTier: 'pro', predecessorId: 'vision-pro-m3', prices: [price(3499, 'https://www.apple.com/newsroom/2025/10/apple-vision-pro-upgraded-with-the-m5-chip-and-dual-knit-band/')] }));
+], { chip: 'Apple M5 + R1', display: '3D', refresh_hz: 120, battery_hours: 2.5, weight_g: 600, audio: 'Spatial Audio', connectivity: 'Wi-Fi · Bluetooth', compatibility: 'Apple 기기' }), { chipTier: 'pro', predecessorId: 'vision-pro-m3', prices: [price(3499, 'https://www.apple.com/newsroom/2025/10/apple-vision-pro-upgraded-with-the-m5-chip-and-dual-knit-band/')] }));
 
 /* ── AirTag ──────────────────────────────────────────────────────────────── */
 // AirTag(1세대) chip은 U1이 아니라 H1이다.
 catalogModels.push(device('airtag-1st-gen', 'AirTag', 'airtag', 'base', 'Apple H1', 'H1', '2021-04', 'https://www.apple.com/newsroom/2021/04/apple-introduces-airtag/', spec('AirTag', [
   ['무게', '11.8g'], ['배터리', 'CR2032 · 일반 사용 1년+'], ['내구성', 'IP67 (1m·30min)'], ['범위', 'Find My 네트워크'],
   ['찾기', 'Precision Finding · Play Sound'], ['가격', '$29 · 4-pack $99'], ['Bluetooth', 'Bluetooth proximity'], ['UWB', 'Ultra Wideband'],
-], { weight_g: 11.8, water_resistance: 'IP67', connectivity: 'Bluetooth · Ultra Wideband · Find My', ports: 'CR2032 교체' }), { prices: [price(29, 'https://www.apple.com/newsroom/2021/04/apple-introduces-airtag/')] }));
+], { chip: 'Apple H1', audio: '내장 스피커', display: '해당 없음', resolution: '해당 없음', weight_g: 11.8, water_resistance: 'IP67', connectivity: 'Bluetooth · Ultra Wideband · Find My', ports: 'CR2032 교체', compatibility: 'Apple 기기' }), { prices: [price(29, 'https://www.apple.com/newsroom/2021/04/apple-introduces-airtag/')] }));
 // 2세대 칩은 공식 사양에서 확인되지 않으면 추측하지 않는다. 현재 뉴스룸은 Ultra Wideband 향상을 밝힌다.
 catalogModels.push(device('airtag-2nd-gen', 'AirTag (2nd generation)', 'airtag', 'base', '칩명 미공개', 'UNKNOWN', '2026-01', 'https://www.apple.com/newsroom/2026/01/apple-introduces-new-airtag-with-expanded-range-and-improved-findability/', spec('AirTag', [
   ['무게', '11.8g'], ['배터리', 'CR2032 · 일반 사양 약 1년+'], ['내구성', 'IP67 (1m·30min)'], ['범위', '확장된 Find My 범위'],
   ['찾기', '향상된 findability · Precision Finding'], ['가격', '$29 · 4-pack $99'], ['UWB', 'Ultra Wideband'], ['Bluetooth', 'Bluetooth proximity'],
-], { weight_g: 11.8, water_resistance: 'IP67', connectivity: 'Bluetooth · Ultra Wideband · Find My', ports: 'CR2032 교체' }), { predecessorId: 'airtag-1st-gen', prices: [price(29, 'https://www.apple.com/newsroom/2026/01/apple-introduces-new-airtag-with-expanded-range-and-improved-findability/')] }));
+], { chip: '칩명 미공개', audio: '내장 스피커', display: '해당 없음', resolution: '해당 없음', weight_g: 11.8, water_resistance: 'IP67', connectivity: 'Bluetooth · Ultra Wideband · Find My', ports: 'CR2032 교체', compatibility: 'Apple 기기' }), { predecessorId: 'airtag-1st-gen', prices: [price(29, 'https://www.apple.com/newsroom/2026/01/apple-introduces-new-airtag-with-expanded-range-and-improved-findability/')] }));
 /* ── 액세서리 ────────────────────────────────────────────────────────────── */
 function addAccessory(
   id: string, name: string, subLineup: CatalogSubFor<'accessories'>, priceUsd: number, productUrl: string, rows: [string, string][], fields: Partial<CatalogSpec> = {}, releaseDate = 'unknown',
@@ -236,23 +236,23 @@ const SHOP = 'https://www.apple.com/shop';
 addAccessory('magic-keyboard', 'Magic Keyboard (USB-C)', 'keyboard', 99, `${SHOP}/product/mjlx4ll/a/magic-keyboard-usb-c-us-english`, [
   ['자판', '78(ANSI) / 79(ISO) 키'], ['연결', 'Bluetooth · USB-C · Wireless'], ['배터리', '약 1개월+ · USB-C 충전'], ['트랙패드', 'Multi-Touch'], ['크기', '10.98 × 4.52 in'],
   ['무게', '0.239kg'], ['호환', 'Mac · Apple Vision Pro'], ['가격', '$99'],
-], { connectivity: 'Bluetooth · USB-C', weight_g: 239, compatibility: 'Mac · Apple Vision Pro' });
+], { connectivity: 'Bluetooth · USB-C', ports: 'USB-C', weight_g: 239, compatibility: 'Mac · Apple Vision Pro' });
 addAccessory('magic-keyboard-touch-id', 'Magic Keyboard with Touch ID (USB-C)', 'keyboard', 149, `${SHOP}/product/mjly4ll/a/magic-keyboard-with-touch-id-for-mac-models-with-apple-silicon-usb-c-us-english`, [
   ['자판', '78(ANSI) / 79(ISO) 키'], ['생체 인증', 'Touch ID'], ['연결', 'Bluetooth · USB-C · Wireless'], ['배터리', '약 1개월+'], ['무게', '0.243kg'],
   ['트랙패드', 'Multi-Touch'], ['호환', 'Apple silicon Mac'], ['가격', '$149'],
-], { connectivity: 'Bluetooth · USB-C', weight_g: 243, compatibility: 'Apple silicon Mac' });
+], { connectivity: 'Bluetooth · USB-C', ports: 'USB-C', weight_g: 243, compatibility: 'Apple silicon Mac' });
 addAccessory('magic-keyboard-touch-id-numeric', 'Magic Keyboard with Touch ID and Numeric Keypad (USB-C)', 'keyboard', 179, `${SHOP}/product/mjm64ll/a/magic-keyboard-with-touch-id-and-numeric-keypad-for-mac-models-with-apple-silicon-usb-c-us-english-white-keys`, [
   ['자판', '확장 레이아웃 · 숫자패드 · full-size arrow'], ['생체 인증', 'Touch ID'], ['연결', 'Bluetooth · USB-C · Wireless'], ['배터리', '약 1개월+'], ['무게', '0.369kg'],
   ['트랙패드', 'Multi-Touch'], ['호환', 'Apple silicon Mac'], ['가격', '$179'],
-], { connectivity: 'Bluetooth · USB-C', weight_g: 369, compatibility: 'Apple silicon Mac' });
+], { connectivity: 'Bluetooth · USB-C', ports: 'USB-C', weight_g: 369, compatibility: 'Apple silicon Mac' });
 addAccessory('magic-trackpad', 'Magic Trackpad (USB-C)', 'trackpad', 129, `${SHOP}/product/mxk93am/a/magic-trackpad-usb%E2%80%91c-white-multi-touch-surface`, [
   ['표면', 'Multi-Touch surface'], ['연결', 'Bluetooth · USB-C · Wireless'], ['배터리', '약 1개월+'], ['무게', '0.230kg'], ['크기', '6.30 × 4.52 in'],
   ['자동 페어링', 'Mac 자동 페어링'], ['호환', 'Mac · Apple Vision Pro'], ['가격', '$129'],
-], { connectivity: 'Bluetooth · USB-C', weight_g: 230, compatibility: 'Mac · Apple Vision Pro' });
+], { connectivity: 'Bluetooth · USB-C', ports: 'USB-C', weight_g: 230, compatibility: 'Mac · Apple Vision Pro' });
 addAccessory('magic-mouse', 'Magic Mouse (USB-C)', 'mouse', 79, `${SHOP}/product/mxk53am/a/magic-mouse-usb%E2%80%91c-white-multi-touch-surface`, [
   ['센서', 'Multi-Touch surface'], ['연결', 'Bluetooth · USB-C · Wireless'], ['배터리', '약 1개월+'], ['무게', '0.099kg'], ['크기', '2.25 × 4.47 in'],
   ['자동 페어링', 'Mac 자동 페어링'], ['호환', 'Mac · Apple Vision Pro'], ['가격', '$79'],
-], { connectivity: 'Bluetooth · USB-C', weight_g: 99, compatibility: 'Mac · Apple Vision Pro' });
+], { connectivity: 'Bluetooth · USB-C', ports: 'USB-C', weight_g: 99, compatibility: 'Mac · Apple Vision Pro' });
 
 /* ── Apple Silicon ───────────────────────────────────────────────────────── */
 const SILICON_URL = 'https://www.apple.com/mac/';
