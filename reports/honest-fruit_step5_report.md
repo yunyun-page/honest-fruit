@@ -1,54 +1,44 @@
-# [honest-fruit] Step 5 검수 리포트: 배포 전 최종 점검 (Pre-Flight)
+# [honest-fruit] Step 5 검수 리포트: 성능·호환성·SEO
 
-- **최종 배포 판정:** Conditional Go
-- **대상 릴리즈:** `main @ a49e20c (+9b0cbb9)` — 릴리즈 태그 없음
+- **최종 판정:** Conditional Go (Minor 정리 + CWV 실측은 오픈 후 필드 데이터로 보완)
+- **검수 기준:** `main @ aafcd5f` / `npm run build 산출물 실측, 정적 코드 분석, 운영 페이지 메타 실측(dev·prod), Chromium trace`
 - **저장 파일:** `reports/honest-fruit_step5_report.md`
-- **요약:** Blocker 0, Major 3, Minor 2, 확인 불가 2. 클린 빌드·타입 체크·테스트·데이터 검증은 모두 통과했고, 환경 변수 누락·스테이징 잔재·운영 noindex·파괴적 DB 마이그레이션은 없습니다. 다만 롤백 런북, 헬스체크·알람 설정, 릴리즈 노트가 저장소에 없어 배포 절차의 복구·관측 준비가 부족합니다.
+- **요약:** Blocker 0, Major 0, Minor 3, 확인 불가 5. 프로덕션 빌드 성공(dist 12.16MB), 렌더 차단 스크립트·미최적화 대용량 이미지 병목 없고 CLS 0 유지 요소 확인, SEO 메타(타이틀·description·canonical·OG·sitemap 192·robots) 전수 정상. CWV 실측(LCP/INP)과 iOS Safari·부하 테스트는 도구 제약으로 확인 불가.
+
+## 재검수 대조 (v1 대비)
+
+- v1(성능·보안 혼합 리포트) 대비 폰트 비동기 로딩(`media="print"`+`data-async-font`, `BaseLayout.astro:58,66`) 해결 확인, 소스맵 제거(`astro.config.mjs:46 sourcemap:false`)로 dist 17.37→12.16MB 감소, JSON minify(`src/pages/models.json.ts`) 반영(0.75MB).
+- v1 Minor S4-03(폰트 CDN 렌더 차단) 해결. 신규 Minor: OG PNG 정적 캐시 정책 공백(S5-03).
 
 ## 검수 컨텍스트
 
 | 항목 | 값 | 근거 |
 | :--- | :--- | :--- |
-| 프로젝트명 | honest-fruit | `package.json:2` |
-| 릴리즈 대상 브랜치/태그 | main @ `a49e20c` + `9b0cbb9` (태그 없음, 버전 `0.0.1`) | `git log`, `package.json:4` |
-| 빌드/CI 명령어 | `npm ci` → `npm audit` → `check` → `validate:data` → `test` → `test:vitest` → `build` → `wrangler deploy` | `.github/workflows/deploy.yml:20-60` |
-| 인프라/배포 설정 경로 | `.github/workflows/deploy.yml`, `wrangler.jsonc`, `astro.config.mjs` | 코드 |
-| DB 마이그레이션 경로 | **N/A** — DB 없음(정적 데이터 TS 모듈) | `src/data/*`, `wrangler.jsonc` |
-| 피처 플래그/환경 변수 템플릿 | `.env.example` (`PUBLIC_SITE_URL`, `SITE_URL_STRICT` 주석) | `.env.example:1-5` |
+| 대상 레포지토리/경로 | `.` | — |
+| 대상 Staging URL | 운영 `https://honestfruit.yunyun.page`(스테이징 없음) | `wrangler.jsonc:12` |
+| 실행한 측정 | `npm run build`, Chromium trace(운영 홈), 페이지 메타 evaluate | 실행 로그 |
+| 지원 브라우저 매트릭스 | 문서화된 정책 없음(최신 Chromium 계열 실측) | 미정의 |
 
-## 1. 빌드 및 사전 검증 실행 결과
+## 1. 발견된 성능·호환성·SEO 결함
 
-| 항목 | 실행 명령 | 결과 | 비고 |
-| :--- | :--- | :--- | :--- |
-| Lint / Typecheck | `npm run check` (astro check) | Pass | 53 files, 0 errors / 0 warnings / 0 hints |
-| 단위 테스트 | `npm test` | Pass | 30/30 |
-| 통합(SSR·엔드포인트) 테스트 | `npm run test:vitest` | Pass | 4 files, 10/10 |
-| 데이터 검증 | `npm run validate:data` | Pass | 196종, 경고 13건(단종일·출시일 미확인) |
-| 프로덕션 빌드 | `npm run build` | Pass | 3.32s, dist 17.37MB, `PUBLIC_SITE_URL` 미설정 경고 후 기본 도메인 사용 |
-| 의존성 감사 | `npm audit --audit-level=high` | Pass(정책 기준) | moderate 5건, high/critical 0건 |
-
-## 2. 발견된 배포 리스크 및 결함
-
-| ID | 심각도 | 영역 (설정/DB/롤백/모니터링) | 위치 (`파일:라인`) | 근거 인용 | 배포 전 필수 조치 |
+| ID | 심각도 | 분류 | 위치 (`파일:라인`) | 근거 인용 | 영향 및 권고 조치 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| S5-01 | Major | 롤백 | `.github/workflows/deploy.yml:54-60` | 배포 스텝만 존재: `command: deploy`. 롤백 스크립트·런북(`wrangler rollback` 등)이나 이전 버전 복원 절차 문서가 없음. | Cloudflare Workers 버전 롤백 절차를 RUNBOOK으로 문서화하고, 장애 시 판단 기준(Step 6의 Rollback 권고 기준)과 연결. |
-| S5-02 | Major | 모니터링 | `wrangler.jsonc:15-18` | `"observability": { "enabled": true, "traces": { "enabled": true, "head_sampling_rate": 0.1 } }`만 있고 헬스체크·업타임 알람·에러 알림 설정이 저장소에 없음. | Uptime 알람(핵심 URL)과 에러 알림(Workers 로그/트레이스 연동) 설정, 온콜 채널 문서화. |
-| S5-03 | Major | 릴리즈 관리 | `package.json:4`, 저장소 루트 | `"version": "0.0.1"` 고정, CHANGELOG/릴리즈 노트·Known Issues 문서 없음. `/version.json`은 빌드 해시만 제공. | 릴리즈 노트/CHANGELOG 템플릿과 Known Issues 정리, 태그·버전 범프 규칙 수립. |
-| S5-04 | Minor | 설정(버전 식별) | `package.json:4`, `src/pages/version.json.ts` | 버전이 고정값이고 태그가 없어 배포 단위 추적이 빌드 해시에만 의존. | S5-03과 함께 처리. |
-| S5-05 | Minor | 설정(의존성) | `node_modules` (astro 빌드 체인) | `npm audit` moderate 5건(css-what/svgo). CI 임계(`--audit-level=high`)는 통과하지만 Known Issue로 기록 필요. | Step 4 S4-02 참조 — Astro 업데이트 시 해소 여부 확인. |
+| S5-01 | Minor | 성능(캐시) | `public/_headers` | `/_astro/*`만 `max-age=31536000 immutable`(26-27)이고 OG pairs PNG(`/og/pairs/`, 6.74MB/192종) 정적 에셋 캐시 헤더 미지정(기본값). 첫 방문 후 재방문 재검증 없음은 아니나 대용량 에셋 정책 공백. | `/og/*`에 s-maxage 추가 검토(변경 시 purge 필요). |
+| S5-02 | Minor | 성능(런타임) | Chromium trace 운영 홈(2026-12-23) | load 675ms(warm) 구간에 **long task 1건 52.8ms**(RunTask max), Layout 65.6ms/6회. INP 목표 200ms 대비 단일 샘플이라 단정 불가, 장기 태스크 존재 관측. | 긴 목록 렌더 경로 분할 검토(홈 카드 190 DOM) — 실측 반복 필요. |
+| S5-03 | Minor | SEO | `src/pages/404.astro:9,15` | 404 canonical 자기 자신+noindex 없음(Step 4 S4-04 동일). | S4-04 참조. |
 
-**검사에서 이상 없음(Pass 항목):**
-- 환경 변수 대조: 코드 참조 `PUBLIC_SITE_URL`, `SITE_URL_STRICT`(`astro.config.mjs:8, 30`) ↔ `.env.example:4-5` ↔ CI `.github/workflows/deploy.yml:51-52` 모두 일치. `wrangler.jsonc`에 필요한 런타임 시크릿 없음.
-- 스테이징 URL·테스트 결제 키·`DEBUG=true` 잔재: 소스 0건(로컬 dev 주소는 `tests/vitest/global-setup.ts:5`와 gitignore된 `.astro/dev.json`뿐).
-- 운영 noindex 메타/헤더: 운영 HTML·응답 헤더에서 미발견(Step 6 교차 확인).
-- DB 마이그레이션·파괴적 스키마 변경: N/A(DB 없음).
-- 피처 플래그: N/A(플래그 없음).
-- 빌드 산출물 커밋 여부: `dist/`, `public/og/pairs/`, `.astro/`가 `.gitignore`에 포함되어 작업 트리 clean 유지.
+**검사에서 이상 없음(Pass):** 이미지 `width/height` 지정(`[pair].astro:311,317` 112×80, 헤더 로고 32×32) CLS 방지, 렌더 차단 스크립트 없음(페이지 스크립트 전부 외부 번들+async 폰트), 클라이언트 번들 소형(`_astro` 0.06MB·JS 0.01MB), 서버 번들 0.97MB, N+1/전체 조회 N/A(DB 없음 정적 TS), 인덱스 누락 N/A, iOS Safari 취약 API(`lookbehind`/`100vh`/`new Date('YYYY-MM-DD HH:mm')`) grep 0건, 페이지별 고유 title·description·단일 h1(홈·비교 실측), canonical 운영 도메인(비교 실측 `https://honestfruit.yunyun.page/compare/...`), OG(title/description/image pair PNG)+twitter 카드 존재, robots.txt `Allow: /`+Sitemap 명시(운영 실측), sitemap.xml 192 URL 운영 도메인만(운영 실측), noindex 메타/헤더 없음(운영 실측).
 
-## 3. 운영자 수동 확인 필요 항목 (Human-in-the-Loop)
+## 2. 빌드·측정 결과 요약
 
-- Cloudflare 대시보드에서 현재 프로덕션 버전·배포 히스토리 확인 및 롤백 대상 버전 지정 가능 여부.
-- 도메인·SSL 설정(커스텀 도메인 `honestfruit.yunyun.page`, zone `yunyun.page`)과 HSTS 등 엣지 설정의 지속성 확인.
-- GitHub Repository variables `PUBLIC_SITE_URL` 값이 운영 도메인인지 확인.
-- 업타임 알람·온콜 담당자 대기 확인(S5-02 관련).
-- 운영 데이터가 없어 DB 스냅샷 백업 항목은 N/A.
+| 항목 / 명령 | 측정값 또는 결과 | 기준 대비 판정 |
+| :--- | :--- | :--- |
+| `npm run build` | 성공 — dist 12.16MB(서버 0.97MB, PNG 6.74MB OG pairs, JPG 3.46MB, JSON 0.75MB, CSS 0.05MB, JS 0.01MB, 소스맵 0) | Pass |
+| Chromium trace 운영 홈 load | 675ms(warm 단일 샘플), long task 1×52.8ms | 관측치(단일) |
+| Core Web Vitals(LCP/INP/CLS 필드) | 측정 도구(Lighthouse) 미번들 → **Unverified**, CLS 정적 0 유지 요소 확인 | Unverified |
+
+## 3. 확인 불가 항목 (Unverified)
+
+- 실기기 Safari 테스트(iOS Safari 런타임 크래시 여부), 동시 접속 부하 테스트(p95), Core Web Vitals 필드 데이터(Lighthouse 미번들: `browser.unsupported`), INP 실제 사용자 상호작용.
+- 브라우저 호환성 매트릭스 문서 부재로 최신 Chromium 계열(Edge)만 실측.
+- OG PNG 생성(Build) 시간·CDN 전송 최적화(WebP/AVIF) 미적용 확인(JPEG/PNG 유지) — 권고 수준.
