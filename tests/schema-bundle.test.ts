@@ -48,12 +48,21 @@ test('서버 번들 회귀: 프로덕션 dist/server/ 청크에 zod 런타임 �
   const jsFiles = collectJsFiles(serverDir);
   assert.ok(jsFiles.length > 0, 'dist/server/ must contain built JS chunks');
 
-  const measuredChunks = jsFiles.filter((file) => /\/chunks\/measured_[^/]+\.mjs$/.test(file));
-  assert.ok(measuredChunks.length > 0, 'dist/server/chunks/ must contain measured_*.mjs');
+  const serverContents = jsFiles.map((file) => ({
+    file,
+    content: readFileSync(file, 'utf8'),
+  }));
+  const hasBundledModels = serverContents.some(
+    ({ file, content }) =>
+      /\/chunks\/measured_[^/]+\.mjs$/.test(file) || content.includes(models[0].id),
+  );
+  assert.ok(
+    hasBundledModels,
+    'dist/server/ chunks must include bundled model data (measured_*.mjs or inlined SSR route chunk)',
+  );
 
   const zodPattern = /\bzod\b|ZodError|\$Zod|zod\/v4|DeviceSchema/i;
-  for (const file of jsFiles) {
-    const content = readFileSync(file, 'utf8');
+  for (const { file, content } of serverContents) {
     const match = zodPattern.exec(content);
     assert.equal(
       match,
