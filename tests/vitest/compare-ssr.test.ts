@@ -136,4 +136,15 @@ describe('비교 페이지 SSR', () => {
     expect(html).not.toContain('data-predecessors=');
     expect(html).toMatch(/<option\b[^>]*\bvalue="mbp-14-m5"[^>]*\bdata-predecessor="mbp-14-m4"[^>]*>/);
   });
+
+  it('비교 페이지 HTML은 숨겨진 cell-device 스팬과 data-device 속성을 제거하고 표 ARIA 역할을 유지한다', async () => {
+    const response = await fetch(`${BASE_URL}/compare/mbp-14-m5-vs-mbp-14-m4`);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).not.toContain('class="cell-device"');
+    expect(html).not.toContain('data-device=');
+    expect(html).toContain('role="columnheader"');
+    expect(html).toContain('role="rowheader"');
+    expect(html).toContain('role="cell"');
+  });
 });
