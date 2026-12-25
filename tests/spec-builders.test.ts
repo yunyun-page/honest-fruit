@@ -1,8 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { models, modelsById } from '../src/data/models';
+import { isCatalogDevice, isMacDevice, type Device } from '../src/schemas/device-types';
 import { buildCompareSpecs, defaultNewestReleaseByGroup } from '../src/lib/spec-builders';
 import { buildNewestReleaseByGroup, statusLabel } from '../src/lib/format';
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const tsxBin = path.join(rootDir, 'node_modules/tsx/dist/cli.mjs');
 
 const newest = buildNewestReleaseByGroup(models);
 const build = (aId: string, bId: string) =>
@@ -113,4 +120,66 @@ test('커스텀 release 맵이나 합성 기기에는 statusLabel 폴백을 사�
   const syntheticStatusRow = withSynthetic.specGroups[0].rows.find((r) => r.label === '단종');
   assert.equal(syntheticStatusRow?.a, '2026-12');
   assert.equal(syntheticStatusRow?.b, statusLabel(b, models, defaultNewestReleaseByGroup));
+
+  // 기존 id를 재사용한 합성 기기가 더 이른 release_date를 가져도 other.id === model.id 제외 규칙이 유지된다.
+  const syntheticEarlierSameId: Device = { ...a, release_date: '2025-06', discontinued_date: null };
+  const withSyntheticEarlier = buildCompareSpecs(syntheticEarlierSameId, b, defaultNewestReleaseByGroup);
+  const syntheticEarlierRow = withSyntheticEarlier.specGroups[0].rows.find((r) => r.label === '단종');
+  assert.equal(syntheticEarlierRow?.a, statusLabel(syntheticEarlierSameId, models, defaultNewestReleaseByGroup));
+  // 합성 기기 조회 이후에도 원본 카탈로그 기기 캐시는 오염되지 않는다.
+  const realAfterSynthetic = buildCompareSpecs(a, b, defaultNewestReleaseByGroup);
+  const realStatusRow = realAfterSynthetic.specGroups[0].rows.find((r) => r.label === '단종');
+  assert.equal(realStatusRow?.a, statusLabel(a, models, defaultNewestReleaseByGroup));
+});
+
+test('지연 단종 상태 캐시가 전 모델(196개)에서 미캐시 statusLabel과 일치한다', () => {
+  const findPartner = (device: Device): Device | undefined => {
+    if (isMacDevice(device)) return models.find((m) => m !== device && isMacDevice(m));
+    if (isCatalogDevice(device)) return models.find((m) => m !== device && isCatalogDevice(m));
+    return models.find((m) => m !== device && m.comparison_group === device.comparison_group);
+  };
+  assert.ok(models.length >= 196);
+  for (const model of models) {
+    const partner = findPartner(model);
+    assert.ok(partner, `partner not found for ${model.id}`);
+    const built = buildCompareSpecs(model, partner, defaultNewestReleaseByGroup);
+    const statusRow = built.specGroups[0].rows.find((r) => r.label === '단종');
+    assert.equal(statusRow?.a, statusLabel(model, models, newest), model.id);
+  }
+});
+
+test('회귀: spec-builders 모듈 임포트 시 전 모델 statusLabel을 사전 계산하지 않는다', () => {
+  const probeScript = `
+    (async () => {
+      const { models, modelsById } = await import('./src/data/models.ts');
+      await import('./src/lib/format.ts');
+      const origSome = Array.prototype.some;
+      const origMap = Array.prototype.map;
+      let modelSomeCalls = 0;
+      let modelMapCalls = 0;
+      Array.prototype.some = function(...args) {
+        if (this === models) modelSomeCalls++;
+        return origSome.apply(this, args);
+      };
+      Array.prototype.map = function(...args) {
+        if (this === models) modelMapCalls++;
+        return origMap.apply(this, args);
+      };
+      const { buildCompareSpecs, defaultNewestReleaseByGroup } = await import('./src/lib/spec-builders.ts');
+      const afterImport = { modelSomeCalls, modelMapCalls };
+      const a = modelsById.get('mbp-14-m6');
+      const b = modelsById.get('mbp-14-m5');
+      buildCompareSpecs(a, b, defaultNewestReleaseByGroup);
+      const afterFirstPair = { modelSomeCalls, modelMapCalls };
+      console.log(JSON.stringify({ afterImport, afterFirstPair }));
+    })();
+  `;
+  const output = execFileSync(process.execPath, [tsxBin, '-e', probeScript], {
+    cwd: rootDir,
+    encoding: 'utf8',
+  }).trim();
+  const { afterImport, afterFirstPair } = JSON.parse(output);
+  assert.equal(afterImport.modelSomeCalls, 0, 'module import must not eagerly scan models via Array.prototype.some');
+  assert.equal(afterImport.modelMapCalls, 0, 'module import must not eagerly map over all models to precompute statusLabel');
+  assert.equal(afterFirstPair.modelSomeCalls, 0, 'catalog pair lookup must use the O(1) slot index instead of models.some');
 });

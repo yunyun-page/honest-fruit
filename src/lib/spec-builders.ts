@@ -1,5 +1,5 @@
 import { GROUP_LABEL, models, modelsById, subLineupLabel } from '../data/models';
-import { bool, buildNewestReleaseByGroup, chipLabel, displaySummary, finishesText, knownDate, num, priceLabel, statusLabel, storageOpts, text, weightText, yesNo } from './format';
+import { bool, buildNewestReleaseByGroup, buildNewestReleaseBySlot, chipLabel, displaySummary, finishesText, knownDate, num, priceLabel, statusLabel, storageOpts, text, weightText, yesNo } from './format';
 import { formatMetric, isCatalogDevice, isMacDevice, type Device, type MacDevice, type Measurement } from '../schemas/device-types';
 import type { ShareRow } from './compare';
 
@@ -21,14 +21,17 @@ type CatalogDevice = Extract<Device, { category_label: string }>;
 const DESKTOP_GROUPS = new Set(['mac-mini', 'mac-studio', 'mac-pro', 'imac']);
 
 export const defaultNewestReleaseByGroup: Map<string, string> = buildNewestReleaseByGroup(models);
-const statusLabelById = new Map<string, string>(
-  models.map((model) => [model.id, statusLabel(model, models, defaultNewestReleaseByGroup)]),
-);
+const statusLabelById = new Map<string, string>();
+let defaultNewestReleaseBySlot: Map<string, string> | undefined;
 
 const resolveStatusLabel = (device: Device, newestReleaseByGroup: Map<string, string>): string => {
   if (newestReleaseByGroup === defaultNewestReleaseByGroup && modelsById.get(device.id) === device) {
     const cached = statusLabelById.get(device.id);
     if (cached !== undefined) return cached;
+    defaultNewestReleaseBySlot ??= buildNewestReleaseBySlot(models);
+    const computed = statusLabel(device, models, defaultNewestReleaseByGroup, defaultNewestReleaseBySlot);
+    statusLabelById.set(device.id, computed);
+    return computed;
   }
   return statusLabel(device, models, newestReleaseByGroup);
 };

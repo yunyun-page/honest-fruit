@@ -42,23 +42,51 @@ export function buildNewestReleaseByGroup(models: Device[]): Map<string, string>
   return newestReleaseByGroup;
 }
 
+/** 슬롯 키(그룹·라인업·칩 등급·Mac은 화면 크기). */
+export const statusSlotKey = (model: Device): string =>
+  isMacDevice(model)
+    ? `${model.comparison_group}\0${model.sub_lineup}\0${model.chip_tier}\0${String(model.screen_size_inch)}`
+    : `${model.comparison_group}\0${model.sub_lineup}\0${model.chip_tier}`;
+
+/** 슬롯(그룹·라인업·칩 등급·Mac은 화면 크기)별 최신 출시일. statusLabel의 후속 모델 유무 판정에 쓴다. */
+export function buildNewestReleaseBySlot(models: Device[]): Map<string, string> {
+  const newestReleaseBySlot = new Map<string, string>();
+  for (const model of models) {
+    if (model.release_date === 'unknown') continue;
+    const key = statusSlotKey(model);
+    const current = newestReleaseBySlot.get(key);
+    if (!current || model.release_date > current) newestReleaseBySlot.set(key, model.release_date);
+  }
+  return newestReleaseBySlot;
+}
+
 /**
  * 단종일이 데이터에 없을 때 "현행"으로 단정하지 않는다.
  * 같은 슬롯(그룹·라인업·칩 등급·Mac은 화면 크기)의 후속 모델이 없고
  * 그룹 최신 출시일과 24개월 이내일 때만 현행으로 표시한다.
  */
-export const statusLabel = (model: Device, allModels: Device[], newestReleaseByGroup: Map<string, string>) => {
+export const statusLabel = (
+  model: Device,
+  allModels: Device[],
+  newestReleaseByGroup: Map<string, string>,
+  newestReleaseBySlot?: Map<string, string>,
+) => {
   if (model.discontinued_date) return model.discontinued_date;
   if (model.release_date === 'unknown') return '단종 여부 미확인';
-  const newerInSlot = allModels.some((other) => {
-    if (other.id === model.id || other.comparison_group !== model.comparison_group) return false;
-    if (other.sub_lineup !== model.sub_lineup || other.chip_tier !== model.chip_tier) return false;
-    if (other.release_date === 'unknown') return false;
-    if (isMacDevice(model)) {
-      if (!isMacDevice(other) || other.screen_size_inch !== model.screen_size_inch) return false;
-    }
-    return other.release_date > model.release_date;
-  });
+  const newerInSlot = newestReleaseBySlot
+    ? (() => {
+        const newestInSlot = newestReleaseBySlot.get(statusSlotKey(model));
+        return newestInSlot !== undefined && newestInSlot !== 'unknown' && newestInSlot > model.release_date;
+      })()
+    : allModels.some((other) => {
+        if (other.id === model.id || other.comparison_group !== model.comparison_group) return false;
+        if (other.sub_lineup !== model.sub_lineup || other.chip_tier !== model.chip_tier) return false;
+        if (other.release_date === 'unknown') return false;
+        if (isMacDevice(model)) {
+          if (!isMacDevice(other) || other.screen_size_inch !== model.screen_size_inch) return false;
+        }
+        return other.release_date > model.release_date;
+      });
   const newest = newestReleaseByGroup.get(model.comparison_group) ?? model.release_date;
   const recent = (monthIndexOrNull(newest) ?? monthIndex(model.release_date)) - monthIndex(model.release_date) <= 24;
   if (!newerInSlot && recent) return '현행';
