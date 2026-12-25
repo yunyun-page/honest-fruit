@@ -1,14 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { models } from '../src/data/models';
 import { DeviceSchema } from '../src/schemas/device';
+import { withProductionBuild } from './helpers/astro-build';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const astroBin = path.join(rootDir, 'node_modules/astro/bin/astro.mjs');
 
 function collectJsFiles(dir: string): string[] {
   const files: string[] = [];
@@ -39,26 +38,23 @@ test('스키마 회귀: 모든 정적 모델이 DeviceSchema.safeParse를 통과
 });
 
 test('서버 번들 회귀: 프로덕션 dist/server/ 청크에 zod 런타임 코드가 포함되지 않는다', () => {
-  execFileSync(process.execPath, [astroBin, 'build'], {
-    cwd: rootDir,
-    stdio: 'pipe',
+  withProductionBuild(() => {
+    const serverDir = path.join(rootDir, 'dist/server');
+    const jsFiles = collectJsFiles(serverDir);
+    assert.ok(jsFiles.length > 0, 'dist/server/ must contain built JS chunks');
+
+    const measuredChunks = jsFiles.filter((file) => readFileSync(file, 'utf8').includes('deviceMeasurements'));
+    assert.ok(measuredChunks.length > 0, 'dist/server/ must contain bundled measured.ts (deviceMeasurements)');
+
+    const zodPattern = /\bzod\b|ZodError|\$Zod|zod\/v4|DeviceSchema/i;
+    for (const file of jsFiles) {
+      const content = readFileSync(file, 'utf8');
+      const match = zodPattern.exec(content);
+      assert.equal(
+        match,
+        null,
+        `${path.relative(rootDir, file)} must not include zod/DeviceSchema runtime code (matched: ${match?.[0]})`,
+      );
+    }
   });
-
-  const serverDir = path.join(rootDir, 'dist/server');
-  const jsFiles = collectJsFiles(serverDir);
-  assert.ok(jsFiles.length > 0, 'dist/server/ must contain built JS chunks');
-
-  const measuredChunks = jsFiles.filter((file) => readFileSync(file, 'utf8').includes('deviceMeasurements'));
-  assert.ok(measuredChunks.length > 0, 'dist/server/ must contain bundled measured.ts (deviceMeasurements)');
-
-  const zodPattern = /\bzod\b|ZodError|\$Zod|zod\/v4|DeviceSchema/i;
-  for (const file of jsFiles) {
-    const content = readFileSync(file, 'utf8');
-    const match = zodPattern.exec(content);
-    assert.equal(
-      match,
-      null,
-      `${path.relative(rootDir, file)} must not include zod/DeviceSchema runtime code (matched: ${match?.[0]})`,
-    );
-  }
 });
