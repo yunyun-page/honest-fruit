@@ -1,7 +1,7 @@
 /**
  * 홈: 모델 검색·필터·정렬·비교 선택 독.
- * 카드 메타데이터·서브그룹·섹션 구조와 뱃지 참조를 초기화 시 한 번만 캐싱하고,
- * 선택 상태와 가시성 변경분만 DOM에 반영한다.
+ * 검색 인덱스와 정렬 메타데이터는 최초 상호작용 시 지연 구성하고,
+ * 선택 카드 메타데이터·뱃지는 필요한 카드에만 생성해 O(1) 델타 DOM 갱신을 유지한다.
  */
 export interface InitHomeOptions {
   debounceMs?: number;
@@ -40,56 +40,126 @@ interface SelectableCard {
   id: string;
   group: string;
   name: string;
+  chipRow: HTMLElement;
   badge: HTMLElement | null;
   selected: boolean;
   badgeText: string;
 }
 
+interface SortCardItem {
+  el: HTMLElement;
+  initialIndex: number;
+  price: number;
+  release: string;
+}
+
+interface SortGridEntry {
+  grid: HTMLElement;
+  items: SortCardItem[];
+}
+
+function resolveCardGroup(card: HTMLElement): string {
+  let cur: HTMLElement | null = card;
+  while (cur) {
+    const group = cur.dataset.group;
+    if (group) return group;
+    cur = cur.parentElement;
+  }
+  return '';
+}
+
+function escapeAttrValue(value: string): string {
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+    return CSS.escape(value);
+  }
+  return value.replace(/["\\]/g, '\\$&');
+}
+
 export function initHome(root: ParentNode = document, options: InitHomeOptions = {}): HomeController {
   const searchInput = root.querySelector<HTMLInputElement>('#model-search');
-  const searchCount = root.querySelector<HTMLElement>('#search-count');
-  const searchEmpty = root.querySelector<HTMLElement>('#search-empty');
   const searchClear = root.querySelector<HTMLButtonElement>('#search-clear');
   const sortSelect = root.querySelector<HTMLSelectElement>('#model-sort');
   const filterChips = [...root.querySelectorAll<HTMLButtonElement>('.filter-chip')];
+  let searchCount: HTMLElement | null = null;
+  let searchEmpty: HTMLElement | null = null;
 
-  const subgroupByEl = new Map<HTMLElement, SubgroupState>();
-  const subgroups: SubgroupState[] = [];
-  const getOrCreateSubgroup = (el: HTMLElement): SubgroupState => {
-    let state = subgroupByEl.get(el);
-    if (!state) {
-      state = {
-        el,
-        visible: el.style.display !== 'none',
-        visibleCount: 0,
-      };
-      subgroupByEl.set(el, state);
-      subgroups.push(state);
-    }
-    return state;
+  const cardById = new Map<string, SelectableCard>();
+  const selectableByEl = new Map<HTMLElement, SelectableCard>();
+
+  const getOwnerDocument = (el?: HTMLElement | null): Document | null => {
+    const owner = el?.ownerDocument ?? (root as { ownerDocument?: Document | null }).ownerDocument;
+    if (owner) return owner;
+    if (typeof (root as Document).createElement === 'function') return root as Document;
+    return typeof document !== 'undefined' ? document : null;
   };
 
-  const homeSections: SectionState[] = [...root.querySelectorAll<HTMLDetailsElement>('.home-group')].map((el) => ({
-    el,
-    subgroups: [...el.querySelectorAll<HTMLElement>('.home-subgroup')].map(getOrCreateSubgroup),
-    visible: el.style.display !== 'none',
-  }));
+  const getCardTextWithoutBadge = (card: HTMLElement): string => {
+    const activeBadge = selectableByEl.get(card)?.badge;
+    if (!activeBadge) {
+      return card.textContent ?? '';
+    }
+    if (typeof Node !== 'undefined' && card.childNodes && card.childNodes.length > 0) {
+      let text = '';
+      const walk = (node: Node) => {
+        if (node === activeBadge) return;
+        if (node.nodeType === 3) {
+          text += node.textContent ?? '';
+          return;
+        }
+        for (const child of node.childNodes) {
+          walk(child);
+        }
+      };
+      walk(card);
+      return text;
+    }
+    const raw = card.textContent ?? '';
+    const badgeText = activeBadge.textContent ?? '';
+    return badgeText ? raw.replace(badgeText, '') : raw;
+  };
 
-  const searchEntries: SearchEntry[] = [...root.querySelectorAll<HTMLElement>('.home-link')]
-    .map((card) => {
-      const subgroupEl = card.closest<HTMLElement>('.home-subgroup');
-      if (!subgroupEl) return null;
-      return {
-        card,
-        subgroup: getOrCreateSubgroup(subgroupEl),
-        haystack: (card.textContent ?? '').toLowerCase().replace(/\s+/g, ' ').trim(),
-        identifiers: card.dataset.identifiers ?? '',
-        measuredCount: Number(card.dataset.measuredCount ?? 0),
-        generation: card.dataset.generation ?? '',
-        visible: card.style.display !== 'none',
-      } satisfies SearchEntry;
-    })
-    .filter((entry): entry is SearchEntry => entry !== null);
+  let searchIndexBuilt = false;
+  const homeSections: SectionState[] = [];
+  const subgroups: SubgroupState[] = [];
+  const searchEntries: SearchEntry[] = [];
+
+  const ensureSearchIndex = () => {
+    if (searchIndexBuilt) return;
+    searchIndexBuilt = true;
+    searchCount = root.querySelector<HTMLElement>('#search-count');
+    searchEmpty = root.querySelector<HTMLElement>('#search-empty');
+    const groupEls = root.querySelectorAll<HTMLDetailsElement>('.home-group');
+    for (const groupEl of groupEls) {
+      const sectionSubgroups: SubgroupState[] = [];
+      const subgroupEls = groupEl.querySelectorAll<HTMLElement>('.home-subgroup');
+      for (const subEl of subgroupEls) {
+        const subgroup: SubgroupState = {
+          el: subEl,
+          visible: subEl.style.display !== 'none',
+          visibleCount: 0,
+        };
+        subgroups.push(subgroup);
+        sectionSubgroups.push(subgroup);
+        const cardEls = subEl.querySelectorAll<HTMLElement>('.home-link');
+        for (const card of cardEls) {
+          searchEntries.push({
+            card,
+            subgroup,
+            haystack: getCardTextWithoutBadge(card).toLowerCase().replace(/\s+/g, ' ').trim(),
+            identifiers: card.dataset.identifiers ?? '',
+            measuredCount: Number(card.dataset.measuredCount ?? 0),
+            generation: card.dataset.generation ?? '',
+            visible: card.style.display !== 'none',
+          });
+        }
+      }
+      homeSections.push({
+        el: groupEl,
+        subgroups: sectionSubgroups,
+        visible: groupEl.style.display !== 'none',
+      });
+    }
+  };
 
   /** 검색 시작 전 펼침 상태를 저장해 두었다가 검색이 끝나면 복원한다. */
   let openBeforeSearch: Set<SectionState> | null = null;
@@ -103,6 +173,7 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
   };
 
   const applySearch = () => {
+    ensureSearchIndex();
     const query = (searchInput?.value ?? '').trim().toLowerCase();
     const terms = query.split(/\s+/).filter(Boolean);
     const phrase = terms.join(' ');
@@ -192,69 +263,119 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
     applySearch();
   };
 
-  searchInput?.addEventListener('input', scheduleSearch);
-  searchInput?.addEventListener('change', runSearchNow);
-  searchClear?.addEventListener('click', () => {
+  const onSearchClear = () => {
     if (!searchInput) return;
     searchInput.value = '';
     runSearchNow();
     searchInput.focus();
-  });
+  };
 
+  searchInput?.addEventListener('input', scheduleSearch);
+  searchInput?.addEventListener('change', runSearchNow);
+  searchClear?.addEventListener('click', onSearchClear);
+
+  const filterChipHandlers: { chip: HTMLButtonElement; handler: () => void }[] = [];
   filterChips.forEach((chip) => {
     const filter = chip.dataset.filter ?? 'all';
-    chip.addEventListener('click', () => {
+    const handler = () => {
       activeFilter = filter;
       filterChips.forEach((other) => other.setAttribute('aria-pressed', String(other === chip)));
       runSearchNow();
-    });
+    };
+    chip.addEventListener('click', handler);
+    filterChipHandlers.push({ chip, handler });
   });
 
-  /* 정렬: 각 서브그룹 그리드 안에서만 순서를 바꾼다. 기본순은 초기 순서를 복원한다. */
-  const initialOrder = new Map<HTMLElement, number>();
-  searchEntries.forEach((entry, index) => initialOrder.set(entry.card, index));
-  const homeGrids = [...root.querySelectorAll<HTMLElement>('.home-grid')];
-  sortSelect?.addEventListener('change', () => {
+  /* 정렬: 각 서브그룹 그리드 안에서만 순서를 바꾼다. 초기 순서와 가격은 첫 정렬 시 지연 캡처한다. */
+  let sortGrids: SortGridEntry[] | null = null;
+  const ensureSortGrids = (): SortGridEntry[] => {
+    if (sortGrids) return sortGrids;
+    sortGrids = [...root.querySelectorAll<HTMLElement>('.home-grid')].map((grid) => ({
+      grid,
+      items: ([...grid.children] as HTMLElement[]).map((el, initialIndex) => {
+        const rawPrice = el.dataset.price;
+        const parsed = Number(rawPrice);
+        return {
+          el,
+          initialIndex,
+          price: rawPrice && Number.isFinite(parsed) ? parsed : Number.POSITIVE_INFINITY,
+          release: el.dataset.release ?? '',
+        };
+      }),
+    }));
+    return sortGrids;
+  };
+
+  const onSortChange = () => {
+    if (!sortSelect) return;
     const mode = sortSelect.value;
-    homeGrids.forEach((grid) => {
-      const items = [...grid.children] as HTMLElement[];
-      const priceOf = (el: HTMLElement) => {
-        const price = Number(el.dataset.price);
-        return Number.isFinite(price) && el.dataset.price ? price : Number.POSITIVE_INFINITY;
-      };
-      items.sort((a, b) => {
-        if (mode === 'price-asc') return priceOf(a) - priceOf(b) || (initialOrder.get(a) ?? 0) - (initialOrder.get(b) ?? 0);
-        if (mode === 'date-desc') return (b.dataset.release ?? '').localeCompare(a.dataset.release ?? '') || (initialOrder.get(a) ?? 0) - (initialOrder.get(b) ?? 0);
-        return (initialOrder.get(a) ?? 0) - (initialOrder.get(b) ?? 0);
+    const grids = ensureSortGrids();
+    const ownerDoc = getOwnerDocument(sortSelect);
+    for (const { grid, items } of grids) {
+      const sorted = [...items].sort((a, b) => {
+        if (mode === 'price-asc') return a.price - b.price || a.initialIndex - b.initialIndex;
+        if (mode === 'date-desc') return b.release.localeCompare(a.release) || a.initialIndex - b.initialIndex;
+        return a.initialIndex - b.initialIndex;
       });
-      items.forEach((item) => grid.appendChild(item));
-    });
-  });
+      if (ownerDoc && typeof ownerDoc.createDocumentFragment === 'function') {
+        const fragment = ownerDoc.createDocumentFragment();
+        for (const item of sorted) {
+          fragment.appendChild(item.el);
+        }
+        grid.appendChild(fragment);
+      } else {
+        for (const item of sorted) {
+          grid.appendChild(item.el);
+        }
+      }
+    }
+  };
+  sortSelect?.addEventListener('change', onSortChange);
 
   /* 비교 선택 독: 카드를 최대 2개까지 선택하고 같은 그룹 쌍으로 비교 페이지로 이동한다. */
+  const groupsContainer: EventTarget = root.querySelector<HTMLElement>('.home-groups') ?? (root as unknown as EventTarget);
   const dock = root.querySelector<HTMLElement>('#compare-dock');
   const dockCount = root.querySelector<HTMLElement>('#dock-count');
   const dockPair = root.querySelector<HTMLElement>('#dock-pair');
   const dockHint = root.querySelector<HTMLElement>('#dock-hint');
   const dockCompare = root.querySelector<HTMLAnchorElement>('#dock-compare');
   const dockReset = root.querySelector<HTMLButtonElement>('#dock-reset');
-  const selectableCards: SelectableCard[] = [...root.querySelectorAll<HTMLAnchorElement>('a.home-link')].map((card) => {
+
+  const getOrCreateSelectableCard = (card: HTMLAnchorElement): SelectableCard => {
+    const existing = selectableByEl.get(card);
+    if (existing) return existing;
     const id = card.dataset.id ?? '';
-    const badge = card.querySelector<HTMLElement>('[data-badge]');
-    return {
+    const firstChild = card.firstElementChild as HTMLElement | null;
+    const nameEl = firstChild?.classList.contains('home-link-name')
+      ? firstChild
+      : card.querySelector<HTMLElement>('.home-link-name');
+    const firstNameChild = nameEl?.firstElementChild as HTMLElement | null;
+    const chipRow = firstNameChild?.classList.contains('home-link-chip-row')
+      ? firstNameChild
+      : (nameEl?.querySelector<HTMLElement>('.home-link-chip-row') ?? nameEl ?? card);
+    const entry: SelectableCard = {
       card,
       id,
-      group: card.dataset.group ?? '',
-      name: card.querySelector('.home-link-name')?.firstChild?.textContent?.trim() ?? id,
-      badge,
+      group: resolveCardGroup(card),
+      name: nameEl?.firstChild?.textContent?.trim() ?? id,
+      chipRow,
+      badge: null,
       selected: card.classList.contains('selected'),
-      badgeText: badge?.textContent ?? '',
+      badgeText: '',
     };
-  });
-  const cardById = new Map<string, SelectableCard>();
-  for (const entry of selectableCards) {
-    if (entry.id) cardById.set(entry.id, entry);
-  }
+    selectableByEl.set(card, entry);
+    if (id) cardById.set(id, entry);
+    return entry;
+  };
+
+  const findSelectableCardById = (id: string): SelectableCard | null => {
+    if (!id) return null;
+    const cached = cardById.get(id);
+    if (cached) return cached;
+    const card = root.querySelector<HTMLAnchorElement>(`a.home-link[data-id="${escapeAttrValue(id)}"]`);
+    return card ? getOrCreateSelectableCard(card) : null;
+  };
+
   const selectedIds: string[] = [];
   let previousSelectedIds: string[] = [];
 
@@ -270,10 +391,27 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
         entry.card.classList.toggle('selected', selected);
         entry.card.setAttribute('aria-pressed', String(selected));
       }
-      const nextBadge = selected ? (index === 0 ? '기기 A' : '기기 B') : '';
-      if (entry.badge && entry.badgeText !== nextBadge) {
-        entry.badgeText = nextBadge;
-        entry.badge.textContent = nextBadge;
+      if (selected) {
+        const nextBadge = index === 0 ? '기기 A' : '기기 B';
+        if (!entry.badge) {
+          const ownerDoc = getOwnerDocument(entry.card);
+          if (ownerDoc) {
+            const badge = ownerDoc.createElement('span');
+            badge.classList.add('device-badge');
+            badge.setAttribute('data-badge', '');
+            badge.textContent = nextBadge;
+            entry.chipRow.appendChild(badge);
+            entry.badge = badge;
+            entry.badgeText = nextBadge;
+          }
+        } else if (entry.badgeText !== nextBadge) {
+          entry.badgeText = nextBadge;
+          entry.badge.textContent = nextBadge;
+        }
+      } else if (entry.badge) {
+        entry.badge.remove();
+        entry.badge = null;
+        entry.badgeText = '';
       }
     }
     previousSelectedIds = [...selectedIds];
@@ -309,30 +447,36 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
     }
   };
 
-  selectableCards.forEach((entry) => {
-    entry.card.addEventListener('click', (event) => {
-      event.preventDefault();
-      if (!entry.id) return;
-      const index = selectedIds.indexOf(entry.id);
-      if (index !== -1) {
-        selectedIds.splice(index, 1);
-      } else {
-        if (selectedIds.length >= 2) selectedIds.shift();
-        selectedIds.push(entry.id);
-      }
-      renderDock();
-    });
-  });
-  dockReset?.addEventListener('click', () => {
+  const onCardClick = (event: Event) => {
+    const target = event.target;
+    if (!target || typeof (target as HTMLElement).closest !== 'function') return;
+    const card = (target as HTMLElement).closest<HTMLAnchorElement>('a.home-link');
+    if (!card) return;
+    event.preventDefault();
+    const entry = getOrCreateSelectableCard(card);
+    if (!entry.id) return;
+    const index = selectedIds.indexOf(entry.id);
+    if (index !== -1) {
+      selectedIds.splice(index, 1);
+    } else {
+      if (selectedIds.length >= 2) selectedIds.shift();
+      selectedIds.push(entry.id);
+    }
+    renderDock();
+  };
+  groupsContainer.addEventListener('click', onCardClick);
+
+  const onDockReset = () => {
     selectedIds.length = 0;
     renderDock();
-  });
+  };
+  dockReset?.addEventListener('click', onDockReset);
 
   /* 초기 선택 적용(서버가 기본쌍 id를 내려준다). */
   (dock?.dataset.initialSelection ?? '')
     .split(',')
     .map((id) => id.trim())
-    .filter((id) => cardById.has(id))
+    .filter((id) => Boolean(findSelectableCardById(id)))
     .slice(0, 2)
     .forEach((id) => selectedIds.push(id));
   renderDock();
@@ -343,6 +487,15 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
   return {
     destroy: () => {
       clearPendingSearch();
+      groupsContainer.removeEventListener('click', onCardClick);
+      searchInput?.removeEventListener('input', scheduleSearch);
+      searchInput?.removeEventListener('change', runSearchNow);
+      searchClear?.removeEventListener('click', onSearchClear);
+      sortSelect?.removeEventListener('change', onSortChange);
+      dockReset?.removeEventListener('click', onDockReset);
+      for (const { chip, handler } of filterChipHandlers) {
+        chip.removeEventListener('click', handler);
+      }
     },
   };
 }
