@@ -308,13 +308,13 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                 <div class="key-vs-cell" aria-hidden="true">VS</div>
                 <div class="key-device">
                   {productImageSet.has(deviceA.id)
-                    ? <img class="key-device-img" src={`/images/${deviceA.id}.jpg`} alt={deviceA.name} width="112" height="80" loading="lazy" />
+                    ? <img class="key-device-img" src={`/images/${deviceA.id}.webp`} alt={deviceA.name} width="112" height="80" loading="lazy" />
                     : <span class="key-device-placeholder" aria-hidden="true"><GroupIcon group={deviceA.comparison_group} class="key-device-icon" /></span>}
                   <span class="key-name">{deviceA.name}</span>
                 </div>
                 <div class="key-device">
                   {productImageSet.has(deviceB.id)
-                    ? <img class="key-device-img" src={`/images/${deviceB.id}.jpg`} alt={deviceB.name} width="112" height="80" loading="lazy" />
+                    ? <img class="key-device-img" src={`/images/${deviceB.id}.webp`} alt={deviceB.name} width="112" height="80" loading="lazy" />
                     : <span class="key-device-placeholder" aria-hidden="true"><GroupIcon group={deviceB.comparison_group} class="key-device-icon" /></span>}
                   <span class="key-name key-name-b">{deviceB.name}</span>
                 </div>

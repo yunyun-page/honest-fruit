@@ -110,8 +110,8 @@ function svgFor(a: Device, b: Device): string {
 // 제품 이미지 보유 목록(누락 이미지는 <img> 자체를 렌더링하지 않기 위해).
 const imageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/images');
 const imageIds = readdirSync(imageDir)
-  .filter((name) => name.endsWith('.jpg'))
-  .map((name) => name.slice(0, -'.jpg'.length))
+  .filter((name) => name.endsWith('.webp'))
+  .map((name) => name.slice(0, -'.webp'.length))
   .sort();
 writeFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/image-ids.json'), `${JSON.stringify(imageIds, null, 2)}\n`);
 
