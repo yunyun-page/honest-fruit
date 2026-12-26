@@ -92,6 +92,8 @@ const PriceEntrySchema = z.object({
   as_of_date: z.iso.date(),
   base_price: z.number().positive(),
   source_url: z.url(),
+  /** 저장용량(GB). 미확인 가격 엔트리는 생략한다. */
+  capacity_gb: z.number().int().positive().optional(),
   cto_note: z.string().min(1).optional(),
   /** 출시 후 기본 구성·가격이 바뀐 경우. */
   price_note: z.string().min(1).optional(),

@@ -54,6 +54,19 @@ const deviceA = groupAModels.find((model) => model.id === aId);
 const deviceB = (groupBModels ?? groupAModels).find((model) => model.id === bId);
 if (!deviceA || !deviceB) return new Response(null, { status: 404 });
 
+/* 용량별 가격 행: 양쪽 기기의 가격 엔트리 중 capacity_gb가 있는 항목을 용량별로 집계한다. 데이터에 capacity_gb가 없는 모델은 행이 생성되지 않는다. */
+const capacityRows = (() => {
+  const allCapacities = [...new Set([
+    ...deviceA.pricing.prices.filter((p) => p.capacity_gb != null).map((p) => p.capacity_gb as number),
+    ...deviceB.pricing.prices.filter((p) => p.capacity_gb != null).map((p) => p.capacity_gb as number),
+  ])].sort((a: number, b: number) => a - b);
+  return allCapacities.map((cap) => ({
+    cap,
+    entryA: deviceA.pricing.prices.find((p) => p.capacity_gb === cap),
+    entryB: deviceB.pricing.prices.find((p) => p.capacity_gb === cap),
+  }));
+})();
+
 Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800');
 
 const builtSpecs = buildCompareSpecs(deviceA, deviceB, defaultNewestReleaseByGroup);
@@ -433,6 +446,23 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
               <td role="cell"><span class:list={['price-note-badge', priceA?.price_note && 'has-note']}>{priceA?.price_note ?? '—'}</span></td>
               <td role="cell"><span class:list={['price-note-badge', priceB?.price_note && 'has-note']}>{priceB?.price_note ?? '—'}</span></td>
             </tr>
+            {/*
+              용량별 가격 행: 데이터에 capacity_gb가 있는 경우에만 행이 생성된다.
+              Apple 공식 비교의 Capacity 섹션과 동일하게 저장용량별 가격을 보여준다.
+            */}
+            {capacityRows.map((row) => (
+              <tr role="row" data-diff={(row.entryA?.base_price ?? -1) !== (row.entryB?.base_price ?? -1) ? 'true' : 'false'}>
+                <th scope="row" role="rowheader">{row.cap}GB</th>
+                <td role="cell">
+                  <span class="value">{row.entryA ? formatMoney(row.entryA.base_price, row.entryA.currency) : '미확인'}</span>
+                  {row.entryA?.source_url && <a class="source" href={row.entryA.source_url} target="_blank" rel="noreferrer"> 출처 ↗</a>}
+                </td>
+                <td role="cell">
+                  <span class="value">{row.entryB ? formatMoney(row.entryB.base_price, row.entryB.currency) : '미확인'}</span>
+                  {row.entryB?.source_url && <a class="source" href={row.entryB.source_url} target="_blank" rel="noreferrer"> 출처 ↗</a>}
+                </td>
+              </tr>
+            ))}
           </SpecTable>
           {priceIssue && <p class="price-note">{priceIssue} 수치 차이 카드에는 가격을 포함하지 않습니다.</p>}
         </section>
