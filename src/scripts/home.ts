@@ -36,12 +36,13 @@ interface SearchEntry {
 }
 
 interface SelectableCard {
-  card: HTMLAnchorElement;
+  card: HTMLElement;
   id: string;
   group: string;
   name: string;
   chipRow: HTMLElement;
   badge: HTMLElement | null;
+  badgeCreated: boolean;
   selected: boolean;
   badgeText: string;
 }
@@ -341,7 +342,7 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
   const dockCompare = root.querySelector<HTMLAnchorElement>('#dock-compare');
   const dockReset = root.querySelector<HTMLButtonElement>('#dock-reset');
 
-  const getOrCreateSelectableCard = (card: HTMLAnchorElement): SelectableCard => {
+  const getOrCreateSelectableCard = (card: HTMLElement): SelectableCard => {
     const existing = selectableByEl.get(card);
     if (existing) return existing;
     const id = card.dataset.id ?? '';
@@ -353,15 +354,19 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
     const chipRow = firstNameChild?.classList.contains('home-link-chip-row')
       ? firstNameChild
       : (nameEl?.querySelector<HTMLElement>('.home-link-chip-row') ?? nameEl ?? card);
+    const badge = [...chipRow.children].find(
+      (child): child is HTMLElement => child.getAttribute('data-badge') !== null,
+    ) ?? null;
     const entry: SelectableCard = {
       card,
       id,
-      group: resolveCardGroup(card),
+      group: card.dataset.group || resolveCardGroup(card),
       name: nameEl?.firstChild?.textContent?.trim() ?? id,
       chipRow,
-      badge: null,
+      badge,
+      badgeCreated: false,
       selected: card.classList.contains('selected'),
-      badgeText: '',
+      badgeText: badge?.textContent ?? '',
     };
     selectableByEl.set(card, entry);
     if (id) cardById.set(id, entry);
@@ -372,7 +377,7 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
     if (!id) return null;
     const cached = cardById.get(id);
     if (cached) return cached;
-    const card = root.querySelector<HTMLAnchorElement>(`a.home-link[data-id="${escapeAttrValue(id)}"]`);
+    const card = root.querySelector<HTMLButtonElement>(`button.home-link[data-id="${escapeAttrValue(id)}"]`);
     return card ? getOrCreateSelectableCard(card) : null;
   };
 
@@ -402,6 +407,7 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
             badge.textContent = nextBadge;
             entry.chipRow.appendChild(badge);
             entry.badge = badge;
+            entry.badgeCreated = true;
             entry.badgeText = nextBadge;
           }
         } else if (entry.badgeText !== nextBadge) {
@@ -409,9 +415,15 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
           entry.badge.textContent = nextBadge;
         }
       } else if (entry.badge) {
-        entry.badge.remove();
-        entry.badge = null;
-        entry.badgeText = '';
+        if (entry.badgeCreated) {
+          entry.badge.remove();
+          entry.badge = null;
+          entry.badgeCreated = false;
+          entry.badgeText = '';
+        } else if (entry.badgeText !== '') {
+          entry.badgeText = '';
+          entry.badge.textContent = '';
+        }
       }
     }
     previousSelectedIds = [...selectedIds];
@@ -450,7 +462,7 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
   const onCardClick = (event: Event) => {
     const target = event.target;
     if (!target || typeof (target as HTMLElement).closest !== 'function') return;
-    const card = (target as HTMLElement).closest<HTMLAnchorElement>('a.home-link');
+    const card = (target as HTMLElement).closest<HTMLElement>('button.home-link');
     if (!card) return;
     event.preventDefault();
     const entry = getOrCreateSelectableCard(card);

@@ -255,11 +255,11 @@ class MockElement {
   private _matches(selector: string): boolean {
     if (selector.startsWith('#')) return this.id === selector.slice(1);
     if (selector === '[data-badge]') return this._trackBadge || this._attrs.has('data-badge');
-    if (selector === 'a.home-link') return this.tagName === 'A' && this.classes.has('home-link');
-    const idAttrMatch = /^a\.home-link\[data-id="(.+)"\]$/.exec(selector);
+    if (selector === 'button.home-link') return this.tagName === 'BUTTON' && this.classes.has('home-link');
+    const idAttrMatch = /^button\.home-link\[data-id="(.+)"\]$/.exec(selector);
     if (idAttrMatch) {
       const targetId = idAttrMatch[1].replace(/\\(.)/g, '$1');
-      return this.tagName === 'A' && this.classes.has('home-link') && this._datasetRaw.id === targetId;
+      return this.tagName === 'BUTTON' && this.classes.has('home-link') && this._datasetRaw.id === targetId;
     }
     if (selector.startsWith('.')) return this.classes.has(selector.slice(1));
     return false;
@@ -364,12 +364,13 @@ function createHomeFixture(opts: FixtureOptions = {}) {
       for (let c = 0; c < target; c++) {
         const idx = created++;
         const isDisabled = idx === cardCount - 1;
-        const card = new MockElement(isDisabled ? 'SPAN' : 'A', metrics, { trackCard: !isDisabled, ownerDocument: root });
+        const card = new MockElement(isDisabled ? 'SPAN' : 'BUTTON', metrics, { trackCard: !isDisabled, ownerDocument: root });
         card.classes.add('home-link');
         if (isDisabled) card.classes.add('disabled');
         const id = `model-${idx}`;
         const gen = idx % 3 === 0 ? 'M5 Pro' : idx % 3 === 1 ? 'M4' : 'M3';
         card.setDatasetSilent('id', id);
+        card.setDatasetSilent('group', `group-${s}`);
         card.setDatasetSilent('generation', gen);
         card.setDatasetSilent('measuredCount', idx % 2 === 0 ? '3' : '0');
         card.setDatasetSilent('identifiers', `mac${s}${c} mac17${idx}`);
@@ -755,6 +756,31 @@ test('sortSelect: 초기 순서·가격을 지연 캐싱하고 그리드당 1개
     assert.equal(f.metrics.datasetReads, 0);
     assert.equal(f.metrics.gridAppendChildCalls, f.grids.length);
     assert.deepEqual(f.grids[0].children.map((el) => el.dataset.id), initialFirstGridIds);
+  } finally {
+    ctrl.destroy();
+  }
+});
+
+test('renderDock: 마크업에 미리 둔 [data-badge]를 재사용해 선택/해제 시 텍스트만 갱신한다', () => {
+  const f = createHomeFixture({ cardCount: 12, sectionCount: 2 });
+  const badges = [0, 1].map(() => {
+    const badge = new MockElement('SPAN', f.metrics, { ownerDocument: f.rootEl });
+    badge.setAttribute('data-badge', '');
+    return badge;
+  });
+  for (let i = 0; i < 2; i++) {
+    f.cards[i].firstElementChild!.firstElementChild!.appendChild(badges[i]);
+  }
+  const ctrl = initHome(f.root);
+  try {
+    assert.equal(f.metrics.badgeCreates, 0);
+    assert.equal(badges[0].textContent, '기기 A');
+    assert.equal(badges[1].textContent, '기기 B');
+
+    f.dockReset.dispatch('click');
+    assert.equal(f.metrics.badgeRemovals, 0);
+    assert.equal(badges[0].textContent, '');
+    assert.equal(badges[1].textContent, '');
   } finally {
     ctrl.destroy();
   }
