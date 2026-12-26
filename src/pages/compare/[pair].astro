@@ -340,8 +340,8 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                 {mergedRows.map((row) => (
                   <div class:list={['summary-row', row.a !== row.b && 'diff']}>
                     <span class="summary-label">{row.label}</span>
-                    <span class="summary-value summary-value-a" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span>{row.a}</span>
-                    <span class="summary-value summary-value-b" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span>{row.b}</span>
+                    <span class="summary-value summary-value-a">{row.a}</span>
+                    <span class="summary-value summary-value-b">{row.b}</span>
                   </div>
                 ))}
               </div>
@@ -364,8 +364,8 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                   {group.rows.map((row) => (
                     <tr role="row" data-diff={row.a !== row.b ? 'true' : 'false'}>
                       <th scope="row" role="rowheader">{row.label}</th>
-                      <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><span class="value">{row.a}</span></td>
-                      <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><span class="value">{row.b}</span></td>
+                      <td role="cell"><span class="value">{row.a}</span></td>
+                      <td role="cell"><span class="value">{row.b}</span></td>
                     </tr>
                   ))}
                 </SpecTable>
@@ -390,9 +390,8 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                         return (
                           <tr role="row" data-diff={aText !== bText ? 'true' : 'false'} data-measured={row.a.status === 'measured' || row.b.status === 'measured' ? 'true' : 'false'}>
                             <th scope="row" role="rowheader">{row.label}</th>
-                            {[row.a, row.b].map((metric, i) => (
-                              <td role="cell" class:list={[metric.status !== 'measured' && 'is-unmeasured']} data-device={i === 0 ? deviceA.name : deviceB.name}>
-                                <span class="cell-device">{i === 0 ? deviceA.name : deviceB.name}</span>
+                            {[row.a, row.b].map((metric) => (
+                              <td role="cell" class:list={[metric.status !== 'measured' && 'is-unmeasured']}>
                                 <span class:list={['value', metric.status !== 'measured' && 'unknown']}>{formatMetric(metric)}</span>
                                 {metric.status === 'measured'
                                   ? <a class="source" href={metric.source_url} target="_blank" rel="noreferrer">{metric.source_name}{metric.tool_version ? ` · ${metric.tool_version}` : ''} ↗</a>
@@ -418,18 +417,18 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
           <SpecTable title="가격 비교" firstLabel="구분" class="price-table" aName={deviceA.name} bName={deviceB.name}>
             <tr role="row" data-diff={priceLabel(deviceA) !== priceLabel(deviceB) ? 'true' : 'false'}>
               <th scope="row" role="rowheader">{priceRowLabel}</th>
-              <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><span class="value">{priceA ? formatMoney(priceA.base_price, priceA.currency) : '미확인'}</span>{priceA?.source_url && <a class="source" href={priceA.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
-              <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><span class="value">{priceB ? formatMoney(priceB.base_price, priceB.currency) : '미확인'}</span>{priceB?.source_url && <a class="source" href={priceB.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
+              <td role="cell"><span class="value">{priceA ? formatMoney(priceA.base_price, priceA.currency) : '미확인'}</span>{priceA?.source_url && <a class="source" href={priceA.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
+              <td role="cell"><span class="value">{priceB ? formatMoney(priceB.base_price, priceB.currency) : '미확인'}</span>{priceB?.source_url && <a class="source" href={priceB.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
             </tr>
             <tr role="row" data-diff={(priceA?.cto_note ?? '미확인') !== (priceB?.cto_note ?? '미확인') ? 'true' : 'false'}>
               <th scope="row" role="rowheader">CTO 옵션</th>
-              <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><small class="reason">{priceA?.cto_note ?? '미확인'}</small></td>
-              <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><small class="reason">{priceB?.cto_note ?? '미확인'}</small></td>
+              <td role="cell"><small class="reason">{priceA?.cto_note ?? '미확인'}</small></td>
+              <td role="cell"><small class="reason">{priceB?.cto_note ?? '미확인'}</small></td>
             </tr>
             <tr role="row" data-diff={(priceA?.price_note ?? '—') !== (priceB?.price_note ?? '—') ? 'true' : 'false'}>
               <th scope="row" role="rowheader">가격 메모</th>
-              <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><small class="reason">{priceA?.price_note ?? '—'}</small></td>
-              <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><small class="reason">{priceB?.price_note ?? '—'}</small></td>
+              <td role="cell"><small class="reason">{priceA?.price_note ?? '—'}</small></td>
+              <td role="cell"><small class="reason">{priceB?.price_note ?? '—'}</small></td>
             </tr>
           </SpecTable>
           {priceIssue && <p class="price-note">{priceIssue} 수치 차이 카드에는 가격을 포함하지 않습니다.</p>}

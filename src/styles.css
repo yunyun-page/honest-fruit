@@ -35,7 +35,6 @@
   --color-source-ink: var(--mono-ink);
   --color-reason-ink: var(--mono-muted-ink);
   --color-accordion-ink: var(--mono-ink);
-  --color-cell-device: var(--mono-charcoal);
   --color-verdict-ink: var(--mono-ink);
   --color-verdict-muted: var(--mono-charcoal);
   --color-verdict-note: var(--mono-muted-ink);
@@ -412,7 +411,6 @@ select:focus { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--co
 .summary-value { padding: 12px 16px; font-size: var(--text-base); line-height: 1.55; border-left: 1px solid var(--color-line); }
 .summary-value-a { color: var(--color-ink-strong); font-weight: 600; }
 .summary-value-b { color: var(--color-ink-muted); }
-.cell-device { display: none; }
 
 /* 스펙·가격 표 (카드형 테이블) */
 .spec-subsections { display: flex; flex-direction: column; gap: var(--space-6); }
@@ -607,7 +605,6 @@ html { scrollbar-color: var(--color-control-border) var(--color-shell); scroll-p
     --color-source-ink: var(--mono-paper);
     --color-reason-ink: var(--mono-graphite);
     --color-accordion-ink: var(--mono-paper);
-    --color-cell-device: var(--mono-linen);
     --color-verdict-ink: var(--mono-paper);
     --color-verdict-muted: var(--mono-linen);
     --color-verdict-note: var(--mono-graphite);
@@ -753,7 +750,6 @@ html { scrollbar-color: var(--color-control-border) var(--color-shell); scroll-p
   details > * { display: block !important; }
   /* 출처를 종이에서도 확인할 수 있게 URL을 병기한다. */
   .source[href]::after, .flag-source[href]::after, .debunk-source[href]::after, .source-ref-link[href]::after { content: " (" attr(href) ")"; font-size: 10px; word-break: break-all; }
-  .cell-device { display: none !important; }
   .topbar { border-bottom: 1px solid #999; }
   .site-footer { border-top: 1px solid #999; }
 }
