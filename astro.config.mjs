@@ -83,6 +83,8 @@ if (isProductionBuild && (!rawSite || isExampleOrLocalHost)) {
 export default defineConfig({
   site,
   output: 'server',
+  // 서버 코드에서 Astro.session을 사용하지 않으므로 미사용 SESSION KV 바인딩과 세션 드라이버 청크를 비활성화한다.
+  session: false,
   adapter: cloudflare({ imageService: 'passthrough' }),
   vite: {
     plugins: [syncCompareIndexPlugin()],
@@ -91,6 +93,19 @@ export default defineConfig({
       assetsInlineLimit: 0,
       // 번들 소스맵을 만들지 않는다(dist 비대화 방지).
       sourcemap: false,
+    },
+    environments: {
+      ssr: {
+        build: {
+          rolldownOptions: {
+            output: {
+              // Astro 7 SSR 빌드의 minify: false 기본값을 재정의해 Cloudflare Worker 번들 크기를 줄인다.
+              minify: true,
+              comments: false,
+            },
+          },
+        },
+      },
     },
   },
 });
