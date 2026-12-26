@@ -7,7 +7,7 @@ const syncToggle = () => {
   const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
   if (label) label.textContent = theme === 'light' ? '다크' : '라이트';
   toggle?.setAttribute('aria-label', theme === 'light' ? '다크 모드로 전환' : '라이트 모드로 전환');
-  toggle?.setAttribute('aria-pressed', String(theme === 'light'));
+  toggle?.setAttribute('aria-pressed', String(theme === 'dark'));
 };
 syncToggle();
 

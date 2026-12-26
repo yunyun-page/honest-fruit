@@ -33,17 +33,7 @@ const {
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <script is:inline>
-      // 페인트 전에 테마를 확정해 깜빡임을 막는다(저장값 우선, 없으면 OS 설정, 기본 라이트).
-      try {
-        var saved = window.localStorage.getItem('honestfruit-theme');
-        document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
-          ? saved
-          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      } catch (e) {
-        document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-    </script>
+    <script is:inline src="/theme-init.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

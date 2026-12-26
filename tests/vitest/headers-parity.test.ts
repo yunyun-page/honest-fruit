@@ -109,4 +109,10 @@ describe('Cloudflare Static Assets _headers 및 프리렌더 회귀 가드', () 
       expect(source, `${page} must export prerender = true`).toMatch(/^\s*export\s+const\s+prerender\s*=\s*true\s*;?\s*$/m);
     }
   });
+
+  it('테마 초기화가 CSP-safe 외부 정적 스크립트로만 동작한다(인라인 본문 없음)', () => {
+    const layout = readFileSync(new URL('../../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
+    expect(layout).toMatch(/<script\s+is:inline\s+src="\/theme-init\.js"\s*><\/script>/);
+    expect(layout).not.toMatch(/dataset\.theme\s*=/);
+  });
 });
