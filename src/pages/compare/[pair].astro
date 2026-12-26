@@ -24,9 +24,11 @@ import { BUILD_VERSION } from '../../lib/version';
 
 export const prerender = false;
 
-const [aId, bId] = Astro.params.pair?.split('-vs-') ?? [];
-const metaA = aId ? COMPARE_MODEL_INDEX[aId] : undefined;
-const metaB = bId ? COMPARE_MODEL_INDEX[bId] : undefined;
+const parts = Astro.params.pair?.split('-vs-') ?? [];
+if (parts.length !== 2 || !parts[0] || !parts[1]) return new Response(null, { status: 404 });
+const [aId, bId] = parts;
+const metaA = COMPARE_MODEL_INDEX[aId];
+const metaB = COMPARE_MODEL_INDEX[bId];
 // 없는 모델 id를 포함한 쌍은 존재하지 않는 페이지로 처리한다(홈 302 아님).
 if (!metaA || !metaB) return new Response(null, { status: 404 });
 const groupA = getModelGroup(metaA);
@@ -167,7 +169,10 @@ const siteBase = Astro.site ?? new URL(SITE_FALLBACK_URL);
 const pairOg = [defaultPairA, getDefaultPairIds(bId)].find((pair) =>
   pair && ((pair[0] === aId && pair[1] === bId) || (pair[0] === bId && pair[1] === aId)));
 // 역순 URL(B-vs-A)로 열려도 페이지는 그대로 서빙하되 canonical은 기본 순서(A-vs-B)로 모은다.
-const canonicalUrl = new URL(pairOg ? `/compare/${pairOg[0]}-vs-${pairOg[1]}` : Astro.url.pathname, siteBase).href;
+const canonicalUrl = new URL(
+  pairOg ? `/compare/${pairOg[0]}-vs-${pairOg[1]}` : `/compare/${deviceA.id}-vs-${deviceB.id}`,
+  siteBase,
+).href;
 const ogImage = new URL(pairOg ? `/og/pairs/${pairOg[0]}-vs-${pairOg[1]}.png` : '/og-default.png', siteBase).href;
 const pageDescription = `${deviceA.name} vs ${deviceB.name} — 공식 사양과 출처가 확인된 실측값을 비교합니다. 확인되지 않은 값은 0으로 채우지 않습니다.`;
 const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 확인되지 않은 값은 미측정으로 표시합니다.`;
