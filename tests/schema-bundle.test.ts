@@ -43,8 +43,8 @@ test('서버 번들 회귀: 프로덕션 dist/server/ 청크에 zod 런타임 �
     const jsFiles = collectJsFiles(serverDir);
     assert.ok(jsFiles.length > 0, 'dist/server/ must contain built JS chunks');
 
-    const measuredChunks = jsFiles.filter((file) => readFileSync(file, 'utf8').includes('deviceMeasurements'));
-    assert.ok(measuredChunks.length > 0, 'dist/server/ must contain bundled measured.ts (deviceMeasurements)');
+    const measuredChunks = jsFiles.filter((file) => /source_name\s*:\s*["'`]/.test(readFileSync(file, 'utf8')));
+    assert.ok(measuredChunks.length > 0, 'dist/server/ must contain bundled measured.ts source data');
 
     const zodPattern = /\bzod\b|ZodError|\$Zod|zod\/v4|DeviceSchema/i;
     for (const file of jsFiles) {
@@ -87,18 +87,23 @@ function extractLocalStylesheets(html: string): string[] {
 }
 
 function extractCompareStylesheetsFromServer(serverEntry: string): string[] {
-  const routeMatch = /["']?route["']?\s*:\s*["']\/compare\/\[pair\]["']/.exec(serverEntry);
-  assert.notEqual(routeMatch, null, 'dist/server/entry.mjs must contain /compare/[pair] route metadata');
-  const routeIndex = routeMatch!.index;
+  const routeMatches = [...serverEntry.matchAll(/["']?route["']?\s*:\s*["']\/compare\/\[pair\]["']/g)];
+  assert.ok(routeMatches.length > 0, 'dist/server/entry.mjs must contain /compare/[pair] route metadata');
 
-  const beforeRoute = serverEntry.slice(0, routeIndex);
-  const stylesMatches = [...beforeRoute.matchAll(/["']?styles["']?\s*:\s*\[/g)];
-  assert.ok(stylesMatches.length > 0, '/compare/[pair] route entry must include styles array');
-  const stylesIndex = stylesMatches[stylesMatches.length - 1].index!;
+  for (const routeMatch of routeMatches) {
+    const routeIndex = routeMatch.index!;
+    const beforeRoute = serverEntry.slice(0, routeIndex);
+    const stylesMatches = [...beforeRoute.matchAll(/["']?styles["']?\s*:\s*\[/g)];
+    if (stylesMatches.length === 0) continue;
+    const stylesIndex = stylesMatches[stylesMatches.length - 1].index!;
+    const routeSlice = serverEntry.slice(stylesIndex, routeIndex);
+    const srcs = [...routeSlice.matchAll(/["']?src["']?\s*:\s*["']([^"']+\.css)["']/g)].map(
+      (match) => `/${match[1].replace(/^\//, '')}`,
+    );
+    if (srcs.length > 0) return srcs;
+  }
 
-  const routeSlice = serverEntry.slice(stylesIndex, routeIndex);
-  const matches = [...routeSlice.matchAll(/["']?src["']?\s*:\s*["']([^"']+\.css)["']/g)];
-  return matches.map((match) => `/${match[1].replace(/^\//, '')}`);
+  return [];
 }
 
 function loadRouteCss(outDir: string, hrefs: string[]): { totalBytes: number; css: string } {

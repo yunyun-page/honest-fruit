@@ -134,7 +134,9 @@ test('청크 분리 회귀: 프로덕션 빌드에서 compare 엔트리는 100 K
         `dist/server/chunks/ must emit a separate chunk for group "${group}"`,
       );
       const hasDynamicImport = groupChunks.some((chunkFile) =>
-        pairContent.includes(`import("./${chunkFile}")`) || pairContent.includes(`import('./${chunkFile}')`),
+        pairContent.includes(`import("./${chunkFile}")`)
+        || pairContent.includes(`import('./${chunkFile}')`)
+        || pairContent.includes(`import(\`./${chunkFile}\`)`),
       );
       assert.ok(
         hasDynamicImport,

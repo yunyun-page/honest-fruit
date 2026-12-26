@@ -85,7 +85,7 @@ describe('서버 번들 크기·압축·세션 회귀', () => {
 
       // 3) Cloudflare KV 세션 드라이버 미포함 확인 (session: false 시 null 스텁만 허용)
       const sessionDriverChunks = mjsFiles.filter((file) =>
-        /_virtual_astro_session-driver_[^/]+\.mjs$/.test(file),
+        /_virtual_astro_session-driver_[^/]+\.mjs$/.test(file.split(path.sep).join('/')),
       );
       for (const file of sessionDriverChunks) {
         const size = statSync(file).size;
