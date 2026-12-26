@@ -46,14 +46,16 @@ test('서버 번들 회귀: 프로덕션 dist/server/ 청크에 zod 런타임 �
     const measuredChunks = jsFiles.filter((file) => /source_name\s*:\s*["'`]/.test(readFileSync(file, 'utf8')));
     assert.ok(measuredChunks.length > 0, 'dist/server/ must contain bundled measured.ts source data');
 
+    // Windows/POSIX 양쪽에서 청크 경로가 일관되게 표기되도록 구분자를 정규화한다.
+    const posixFiles = jsFiles.map((file) => file.split(path.sep).join('/'));
     const zodPattern = /\bzod\b|ZodError|\$Zod|zod\/v4|DeviceSchema/i;
-    for (const file of jsFiles) {
-      const content = readFileSync(file, 'utf8');
+    for (let i = 0; i < jsFiles.length; i++) {
+      const content = readFileSync(jsFiles[i], 'utf8');
       const match = zodPattern.exec(content);
       assert.equal(
         match,
         null,
-        `${path.relative(rootDir, file)} must not include zod/DeviceSchema runtime code (matched: ${match?.[0]})`,
+        `${posixFiles[i]} must not include zod/DeviceSchema runtime code (matched: ${match?.[0]})`,
       );
     }
   });
