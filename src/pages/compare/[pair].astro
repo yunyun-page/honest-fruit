@@ -22,6 +22,10 @@ import { buildCompareSpecs, defaultNewestReleaseByGroup, type Row } from '../../
 import { buildPickerSections, productImageSet } from '../../lib/compare-picker';
 import { BUILD_VERSION } from '../../lib/version';
 
+/** 양쪽 모두 미측정인 행 수를 세어 아코디언 헤더에 표시한다. */
+const countUnmeasured = (rows: { a: { status: string }; b: { status: string } }[]): number =>
+  rows.filter((row) => row.a.status !== 'measured' && row.b.status !== 'measured').length;
+
 export const prerender = false;
 
 const parts = Astro.params.pair?.split('-vs-') ?? [];
@@ -378,7 +382,7 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                   <details class="spec-accordion" data-pending={allUnmeasured ? 'true' : 'false'} open={!allUnmeasured}>
                     <summary>
                       <span class="accordion-title">{group.title}</span>
-                      <span class:list={['accordion-status', allUnmeasured && 'pending']}>{allUnmeasured ? '실측 1차 출처 수집 대기 중' : '실측값 포함'}</span>
+                      <span class:list={['accordion-status', allUnmeasured && 'pending']}>{allUnmeasured ? `실측 1차 출처 수집 대기 중 (${countUnmeasured(group.rows)}개)` : '실측값 포함'}</span>
                       <span class="accordion-chevron" aria-hidden="true"></span>
                     </summary>
                     {allUnmeasured && <p class="accordion-note">동일 도구·구성·반복 조건이 확인된 1차 출처만 measured로 표시합니다. 아래 항목은 아직 측정값이 없습니다.</p>}
@@ -426,8 +430,8 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
             </tr>
             <tr role="row" data-diff={(priceA?.price_note ?? '—') !== (priceB?.price_note ?? '—') ? 'true' : 'false'}>
               <th scope="row" role="rowheader">가격 메모</th>
-              <td role="cell"><small class="reason">{priceA?.price_note ?? '—'}</small></td>
-              <td role="cell"><small class="reason">{priceB?.price_note ?? '—'}</small></td>
+              <td role="cell"><span class:list={['price-note-badge', priceA?.price_note && 'has-note']}>{priceA?.price_note ?? '—'}</span></td>
+              <td role="cell"><span class:list={['price-note-badge', priceB?.price_note && 'has-note']}>{priceB?.price_note ?? '—'}</span></td>
             </tr>
           </SpecTable>
           {priceIssue && <p class="price-note">{priceIssue} 수치 차이 카드에는 가격을 포함하지 않습니다.</p>}
