@@ -2,7 +2,7 @@
  * 정적 브랜드 자산 재생성.
  * - public/apple-touch-icon.png: public/favicon.svg를 180x180으로 래스터화
  * - public/og-default.png: 기본 OG 이미지(1200x630)를 Halftone Mono 템플릿으로 렌더링
- * 색상은 src/styles.css의 Halftone Mono 토큰과 맞춘다(다크 캔버스 #111111 기준).
+ * 색상은 src/styles/base.css의 Halftone Mono 토큰과 맞춘다(다크 캔버스 #111111 기준).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
