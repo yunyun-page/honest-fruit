@@ -1,70 +1,26 @@
-import {
-  COMPARISON_GROUPS,
-  defaultPairForGroup,
-  GROUP_LABEL,
-  modelsInGroup,
-  subLineupLabel,
-} from '../data/models';
-import productImageIds from '../data/image-ids.json';
+import { COMPARISON_GROUPS, modelsInGroup } from '../data/models';
+import { GROUP_TABS } from '../data/compare-routing-index';
 import type { ComparisonGroup } from '../schemas/device-types';
-import { shortName } from './format';
+import {
+  buildPickerSections,
+  productImageSet,
+  type GroupTab,
+  type PickerOption,
+  type PickerSection,
+} from './compare-picker';
 import { defaultNewestReleaseByGroup } from './spec-builders';
 
-export { defaultNewestReleaseByGroup };
+export {
+  buildPickerSections,
+  defaultNewestReleaseByGroup,
+  productImageSet,
+  type GroupTab,
+  type PickerOption,
+  type PickerSection,
+};
 
-export interface GroupTab {
-  group: ComparisonGroup;
-  label: string;
-  count: number;
-  href: string | null;
-}
-
-export interface PickerOption {
-  id: string;
-  name: string;
-  shortName: string;
-  predecessor: string;
-}
-
-export interface PickerSection {
-  sub: string;
-  label: string;
-  options: PickerOption[];
-}
-
-export const productImageSet = new Set<string>(productImageIds);
-
-export const groupTabs: GroupTab[] = COMPARISON_GROUPS.map((group) => {
-  const pair = defaultPairForGroup(group);
-  return {
-    group,
-    label: GROUP_LABEL[group],
-    count: modelsInGroup(group).length,
-    href: pair ? `/compare/${pair[0].id}-vs-${pair[1].id}` : null,
-  };
-});
+export const groupTabs: GroupTab[] = GROUP_TABS;
 
 export const pickerGroupsByCategory = new Map<ComparisonGroup, PickerSection[]>(
-  COMPARISON_GROUPS.map((group) => {
-    const bySub = new Map<string, PickerOption[]>();
-    for (const model of modelsInGroup(group)) {
-      let options = bySub.get(model.sub_lineup);
-      if (!options) {
-        options = [];
-        bySub.set(model.sub_lineup, options);
-      }
-      options.push({
-        id: model.id,
-        name: model.name,
-        shortName: shortName(model.name, group),
-        predecessor: model.predecessor_id ?? '',
-      });
-    }
-    const sections: PickerSection[] = [...bySub.entries()].map(([sub, options]) => ({
-      sub,
-      label: subLineupLabel(group, sub),
-      options,
-    }));
-    return [group, sections];
-  }),
+  COMPARISON_GROUPS.map((group) => [group, buildPickerSections(group, modelsInGroup(group))]),
 );
