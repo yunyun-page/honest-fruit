@@ -1,5 +1,11 @@
-import { GROUP_LABEL, models, modelsById, subLineupLabel } from '../data/models';
-import { bool, buildNewestReleaseByGroup, chipLabel, displaySummary, finishesText, knownDate, num, priceLabel, statusLabel, storageOpts, text, weightText, yesNo } from './format';
+import { GROUP_LABEL, subLineupLabel } from '../data/group-meta';
+import {
+  COMPARE_MODEL_INDEX,
+  DEFAULT_NEWEST_RELEASE_BY_GROUP,
+  PREDECESSOR_NAMES,
+  getModelStatusLabel,
+} from '../data/compare-routing-index';
+import { bool, chipLabel, displaySummary, finishesText, knownDate, monthIndex, num, priceLabel, storageOpts, text, weightText, yesNo } from './format';
 import { formatMetric, isCatalogDevice, isMacDevice, type Device, type MacDevice, type Measurement } from '../schemas/device-types';
 import type { ShareRow } from './compare';
 
@@ -20,17 +26,38 @@ type CatalogDevice = Extract<Device, { category_label: string }>;
 
 const DESKTOP_GROUPS = new Set(['mac-mini', 'mac-studio', 'mac-pro', 'imac']);
 
-export const defaultNewestReleaseByGroup: Map<string, string> = buildNewestReleaseByGroup(models);
-const statusLabelById = new Map<string, string>(
-  models.map((model) => [model.id, statusLabel(model, models, defaultNewestReleaseByGroup)]),
+export const defaultNewestReleaseByGroup: Map<string, string> = new Map(
+  Object.entries(DEFAULT_NEWEST_RELEASE_BY_GROUP),
 );
 
+const monthIndexOrNull = (value: string | undefined): number | null =>
+  value && value !== 'unknown' ? monthIndex(value) : null;
+
 const resolveStatusLabel = (device: Device, newestReleaseByGroup: Map<string, string>): string => {
-  if (newestReleaseByGroup === defaultNewestReleaseByGroup && modelsById.get(device.id) === device) {
-    const cached = statusLabelById.get(device.id);
-    if (cached !== undefined) return cached;
+  if (device.discontinued_date) return device.discontinued_date;
+  if (device.release_date === 'unknown') return '단종 여부 미확인';
+
+  const indexed = COMPARE_MODEL_INDEX[device.id];
+  if (
+    newestReleaseByGroup === defaultNewestReleaseByGroup
+    && indexed
+    && indexed[3] === device.release_date
+  ) {
+    return getModelStatusLabel(indexed);
   }
-  return statusLabel(device, models, newestReleaseByGroup);
+
+  const newerInSlot = indexed && indexed[3] === device.release_date
+    ? indexed[2] === 1
+    : false;
+  const newest = newestReleaseByGroup.get(device.comparison_group) ?? device.release_date;
+  const recent = (monthIndexOrNull(newest) ?? monthIndex(device.release_date)) - monthIndex(device.release_date) <= 24;
+  if (!newerInSlot && recent) return '현행';
+  return device.discontinued_date == null && !recent ? '단종 여부 미확인' : '미확인';
+};
+
+const resolvePredecessorName = (device: Device): string => {
+  if (!device.predecessor_id) return '미지정';
+  return PREDECESSOR_NAMES[device.predecessor_id] ?? device.predecessor_id;
 };
 
 const identityRows = (a: Device, b: Device, newestReleaseByGroup: Map<string, string>): Row[] => [
@@ -40,7 +67,7 @@ const identityRows = (a: Device, b: Device, newestReleaseByGroup: Map<string, st
   { label: '컷칩(빈닝)', a: yesNo(a.is_binned), b: yesNo(b.is_binned) },
   { label: '출시', a: knownDate(a.release_date), b: knownDate(b.release_date) },
   { label: '단종', a: resolveStatusLabel(a, newestReleaseByGroup), b: resolveStatusLabel(b, newestReleaseByGroup) },
-  { label: '직전 모델', a: a.predecessor_id ? (modelsById.get(a.predecessor_id)?.name ?? a.predecessor_id) : '미지정', b: b.predecessor_id ? (modelsById.get(b.predecessor_id)?.name ?? b.predecessor_id) : '미지정' },
+  { label: '직전 모델', a: resolvePredecessorName(a), b: resolvePredecessorName(b) },
 ];
 
 const benchmarkRows = (a: Device, b: Device): { label: string; a: Measurement; b: Measurement }[] => [

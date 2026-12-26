@@ -13,6 +13,7 @@
     "validate:data": "tsx scripts/validate-data.ts",
     "test": "tsx --test tests/*.test.ts",
     "test:vitest": "vitest run",
+    "generate:compare-index": "tsx scripts/generate-compare-index.ts",
     "generate:og": "tsx scripts/generate-og.ts",
     "generate:icons": "tsx scripts/generate-icons.ts",
     "fetch:images": "node scripts/fetch-images.mjs",
@@ -36,8 +37,6 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "css-select": "^7.0.0",
-    "css-what": "^8.1.0",
     "domutils": "^4.1.2"
   }
 }
