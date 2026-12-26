@@ -84,22 +84,24 @@ describe('비교 페이지 SSR', () => {
     }
   });
 
-  it('동일 모델 쌍은 기본쌍으로 302 리다이렉트한다', async () => {
+  it('동일 모델 쌍은 리다이렉트 없이 커스텀 404를 반환한다', async () => {
     const response = await fetch(`${BASE_URL}/compare/mbp-14-m6-vs-mbp-14-m6`, { redirect: 'manual' });
-    expect(response.status).toBe(302);
-    expect(response.headers.get('location')).toContain(MAC_PAIR);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('location')).toBeNull();
     const cacheControl = response.headers.get('cache-control') ?? '';
     expect(cacheControl).not.toBe(COMPARE_CACHE_CONTROL);
     expect(cacheControl).not.toContain('s-maxage=86400');
+    expect(await response.text()).toContain('페이지를 찾을 수 없습니다');
   });
 
-  it('기본쌍 예외가 아닌 타 그룹 쌍은 기본쌍으로 302 리다이렉트한다', async () => {
+  it('기본쌍 예외가 아닌 타 그룹 쌍은 리다이렉트 없이 커스텀 404를 반환한다', async () => {
     const response = await fetch(`${BASE_URL}/compare/mbp-14-m6-vs-iphone-17-pro`, { redirect: 'manual' });
-    expect(response.status).toBe(302);
-    expect(response.headers.get('location')).toContain(MAC_PAIR);
+    expect(response.status).toBe(404);
+    expect(response.headers.get('location')).toBeNull();
     const cacheControl = response.headers.get('cache-control') ?? '';
     expect(cacheControl).not.toBe(COMPARE_CACHE_CONTROL);
     expect(cacheControl).not.toContain('s-maxage=86400');
+    expect(await response.text()).toContain('페이지를 찾을 수 없습니다');
   });
 
   it('없는 경로는 커스텀 404를 반환한다', async () => {

@@ -38,7 +38,7 @@ if (!metaA || !metaB) return new Response(null, { status: 404 });
 const groupA = getModelGroup(metaA);
 const groupB = getModelGroup(metaB);
 const defaultPairA = getDefaultPairIds(aId);
-// 자기 자신 비교, 그룹 간 비교는 의미가 없으므로 기본쌍으로 돌려보낸다.
+// 자기 자신 비교, 그룹 간 비교는 의미가 없으므로 404로 처리한다.
 // 예외: 그룹에 모델이 1개뿐인 경우의 지정 기본쌍(예: Mac Pro ↔ Mac Studio)은 허용한다.
 const allowedCrossPair = !!defaultPairA
   && ((defaultPairA[0] === aId && defaultPairA[1] === bId) || (defaultPairA[0] === bId && defaultPairA[1] === aId));
