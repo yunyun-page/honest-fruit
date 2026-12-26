@@ -381,7 +381,31 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
     return card ? getOrCreateSelectableCard(card) : null;
   };
 
-  const selectedIds: string[] = [];
+  const STORAGE_KEY = 'honest-fruit:selected-ids';
+
+  function loadSelectedIds(): string[] {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((id): id is string => typeof id === 'string').slice(0, 2);
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return [];
+  }
+
+  const serverSelection = (dock?.dataset.initialSelection ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter((id) => Boolean(findSelectableCardById(id)))
+    .slice(0, 2);
+  const storedSelection = loadSelectedIds()
+    .filter((id) => Boolean(findSelectableCardById(id)))
+    .slice(0, 2);
+  const selectedIds: string[] = serverSelection.length > 0 ? serverSelection : storedSelection;
   let previousSelectedIds: string[] = [];
 
   const renderDock = () => {
@@ -457,6 +481,11 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
         dockCompare.setAttribute('aria-disabled', 'true');
       }
     }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(selectedIds));
+    } catch {
+      // ignore storage errors
+    }
   };
 
   const onCardClick = (event: Event) => {
@@ -480,17 +509,15 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
 
   const onDockReset = () => {
     selectedIds.length = 0;
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
     renderDock();
   };
   dockReset?.addEventListener('click', onDockReset);
 
-  /* 초기 선택 적용(서버가 기본쌍 id를 내려준다). */
-  (dock?.dataset.initialSelection ?? '')
-    .split(',')
-    .map((id) => id.trim())
-    .filter((id) => Boolean(findSelectableCardById(id)))
-    .slice(0, 2)
-    .forEach((id) => selectedIds.push(id));
   renderDock();
   if ((searchInput?.value ?? '').trim() !== '' || activeFilter !== 'all') {
     applySearch();
