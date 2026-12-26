@@ -57,6 +57,33 @@ describe('비교 페이지 SSR', () => {
     expect(await response.text()).toContain('페이지를 찾을 수 없습니다');
   });
 
+  it('추가 -vs- 세그먼트가 포함된 경로는 캐시 헤더 없이 404를 반환한다', async () => {
+    for (const malformedPath of [
+      '/compare/mbp-14-m6-vs-mbp-14-m4-vs-inert-probe-marker',
+      '/compare/mbp-14-m6-vs-mbp-14-m4-vs-',
+    ]) {
+      const response = await fetch(`${BASE_URL}${malformedPath}`, { redirect: 'manual' });
+      expect(response.status).toBe(404);
+      const cacheControl = response.headers.get('cache-control') ?? '';
+      expect(cacheControl).not.toBe(COMPARE_CACHE_CONTROL);
+      expect(cacheControl).not.toContain('s-maxage=86400');
+      const html = await response.text();
+      expect(html).not.toContain('inert-probe-marker');
+      expect(html).toContain('페이지를 찾을 수 없습니다');
+    }
+  });
+
+  it('기본쌍이 아닌 유효한 비교 쌍은 검증된 모델 ID 기반의 정규화된 canonical URL을 반환한다', async () => {
+    const expectedCanonical = `<link rel="canonical" href="${SITE}/compare/mbp-14-m6-vs-mbp-14-m4"`;
+    for (const path of ['/compare/mbp-14-m6-vs-mbp-14-m4', '/compare/mbp-14-m6-vs-mbp-14-m4/']) {
+      const response = await fetch(`${BASE_URL}${path}`, { redirect: 'manual' });
+      expect(response.status).toBe(200);
+      expectCompareCacheControl(response);
+      const html = await response.text();
+      expect(html).toContain(expectedCanonical);
+    }
+  });
+
   it('동일 모델 쌍은 기본쌍으로 302 리다이렉트한다', async () => {
     const response = await fetch(`${BASE_URL}/compare/mbp-14-m6-vs-mbp-14-m6`, { redirect: 'manual' });
     expect(response.status).toBe(302);
@@ -135,5 +162,16 @@ describe('비교 페이지 SSR', () => {
     const html = await response.text();
     expect(html).not.toContain('data-predecessors=');
     expect(html).toMatch(/<option\b[^>]*\bvalue="mbp-14-m5"[^>]*\bdata-predecessor="mbp-14-m4"[^>]*>/);
+  });
+
+  it('비교 페이지 HTML은 숨겨진 cell-device 스팬과 data-device 속성을 제거하고 표 ARIA 역할을 유지한다', async () => {
+    const response = await fetch(`${BASE_URL}/compare/mbp-14-m5-vs-mbp-14-m4`);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).not.toContain('class="cell-device"');
+    expect(html).not.toContain('data-device=');
+    expect(html).toContain('role="columnheader"');
+    expect(html).toContain('role="rowheader"');
+    expect(html).toContain('role="cell"');
   });
 });

@@ -87,15 +87,17 @@ function extractLocalStylesheets(html: string): string[] {
 }
 
 function extractCompareStylesheetsFromServer(serverEntry: string): string[] {
-  const marker = '"route":"/compare/[pair]"';
-  const routeIndex = serverEntry.indexOf(marker);
-  assert.notEqual(routeIndex, -1, 'dist/server/entry.mjs must contain /compare/[pair] route metadata');
+  const routeMatch = /["']?route["']?\s*:\s*["']\/compare\/\[pair\]["']/.exec(serverEntry);
+  assert.notEqual(routeMatch, null, 'dist/server/entry.mjs must contain /compare/[pair] route metadata');
+  const routeIndex = routeMatch!.index;
 
-  const stylesIndex = serverEntry.lastIndexOf('"styles":[', routeIndex);
-  assert.notEqual(stylesIndex, -1, '/compare/[pair] route entry must include styles array');
+  const beforeRoute = serverEntry.slice(0, routeIndex);
+  const stylesMatches = [...beforeRoute.matchAll(/["']?styles["']?\s*:\s*\[/g)];
+  assert.ok(stylesMatches.length > 0, '/compare/[pair] route entry must include styles array');
+  const stylesIndex = stylesMatches[stylesMatches.length - 1].index!;
 
   const routeSlice = serverEntry.slice(stylesIndex, routeIndex);
-  const matches = [...routeSlice.matchAll(/"src":"([^"]+\.css)"/g)];
+  const matches = [...routeSlice.matchAll(/["']?src["']?\s*:\s*["']([^"']+\.css)["']/g)];
   return matches.map((match) => `/${match[1].replace(/^\//, '')}`);
 }
 

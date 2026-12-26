@@ -25,9 +25,11 @@ import { BUILD_VERSION } from '../../lib/version';
 
 export const prerender = false;
 
-const [aId, bId] = Astro.params.pair?.split('-vs-') ?? [];
-const metaA = aId ? COMPARE_MODEL_INDEX[aId] : undefined;
-const metaB = bId ? COMPARE_MODEL_INDEX[bId] : undefined;
+const parts = Astro.params.pair?.split('-vs-') ?? [];
+if (parts.length !== 2 || !parts[0] || !parts[1]) return new Response(null, { status: 404 });
+const [aId, bId] = parts;
+const metaA = COMPARE_MODEL_INDEX[aId];
+const metaB = COMPARE_MODEL_INDEX[bId];
 // 없는 모델 id를 포함한 쌍은 존재하지 않는 페이지로 처리한다(홈 302 아님).
 if (!metaA || !metaB) return new Response(null, { status: 404 });
 const groupA = getModelGroup(metaA);
@@ -168,7 +170,10 @@ const siteBase = Astro.site ?? new URL(SITE_FALLBACK_URL);
 const pairOg = [defaultPairA, getDefaultPairIds(bId)].find((pair) =>
   pair && ((pair[0] === aId && pair[1] === bId) || (pair[0] === bId && pair[1] === aId)));
 // 역순 URL(B-vs-A)로 열려도 페이지는 그대로 서빙하되 canonical은 기본 순서(A-vs-B)로 모은다.
-const canonicalUrl = new URL(pairOg ? `/compare/${pairOg[0]}-vs-${pairOg[1]}` : Astro.url.pathname, siteBase).href;
+const canonicalUrl = new URL(
+  pairOg ? `/compare/${pairOg[0]}-vs-${pairOg[1]}` : `/compare/${deviceA.id}-vs-${deviceB.id}`,
+  siteBase,
+).href;
 const ogImage = new URL(pairOg ? `/og/pairs/${pairOg[0]}-vs-${pairOg[1]}.png` : '/og-default.png', siteBase).href;
 const pageDescription = `${deviceA.name} vs ${deviceB.name} — 공식 사양과 출처가 확인된 실측값을 비교합니다. 확인되지 않은 값은 0으로 채우지 않습니다.`;
 const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 확인되지 않은 값은 미측정으로 표시합니다.`;
@@ -321,13 +326,13 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                 <div class="key-vs-cell" aria-hidden="true">VS</div>
                 <div class="key-device">
                   {productImageSet.has(deviceA.id)
-                    ? <img class="key-device-img" src={`/images/${deviceA.id}.jpg`} alt={deviceA.name} width="112" height="80" loading="lazy" />
+                    ? <img class="key-device-img" src={`/images/${deviceA.id}.webp`} alt={deviceA.name} width="112" height="80" loading="lazy" />
                     : <span class="key-device-placeholder" aria-hidden="true"><GroupIcon group={deviceA.comparison_group} class="key-device-icon" /></span>}
                   <span class="key-name">{deviceA.name}</span>
                 </div>
                 <div class="key-device">
                   {productImageSet.has(deviceB.id)
-                    ? <img class="key-device-img" src={`/images/${deviceB.id}.jpg`} alt={deviceB.name} width="112" height="80" loading="lazy" />
+                    ? <img class="key-device-img" src={`/images/${deviceB.id}.webp`} alt={deviceB.name} width="112" height="80" loading="lazy" />
                     : <span class="key-device-placeholder" aria-hidden="true"><GroupIcon group={deviceB.comparison_group} class="key-device-icon" /></span>}
                   <span class="key-name key-name-b">{deviceB.name}</span>
                 </div>
@@ -336,8 +341,8 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                 {mergedRows.map((row) => (
                   <div class:list={['summary-row', row.a !== row.b && 'diff']}>
                     <span class="summary-label">{row.label}</span>
-                    <span class="summary-value summary-value-a" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span>{row.a}</span>
-                    <span class="summary-value summary-value-b" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span>{row.b}</span>
+                    <span class="summary-value summary-value-a">{row.a}</span>
+                    <span class="summary-value summary-value-b">{row.b}</span>
                   </div>
                 ))}
               </div>
@@ -360,8 +365,8 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                   {group.rows.map((row) => (
                     <tr role="row" data-diff={row.a !== row.b ? 'true' : 'false'}>
                       <th scope="row" role="rowheader">{row.label}</th>
-                      <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><span class="value">{row.a}</span></td>
-                      <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><span class="value">{row.b}</span></td>
+                      <td role="cell"><span class="value">{row.a}</span></td>
+                      <td role="cell"><span class="value">{row.b}</span></td>
                     </tr>
                   ))}
                 </SpecTable>
@@ -386,9 +391,8 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                         return (
                           <tr role="row" data-diff={aText !== bText ? 'true' : 'false'} data-measured={row.a.status === 'measured' || row.b.status === 'measured' ? 'true' : 'false'}>
                             <th scope="row" role="rowheader">{row.label}</th>
-                            {[row.a, row.b].map((metric, i) => (
-                              <td role="cell" class:list={[metric.status !== 'measured' && 'is-unmeasured']} data-device={i === 0 ? deviceA.name : deviceB.name}>
-                                <span class="cell-device">{i === 0 ? deviceA.name : deviceB.name}</span>
+                            {[row.a, row.b].map((metric) => (
+                              <td role="cell" class:list={[metric.status !== 'measured' && 'is-unmeasured']}>
                                 <span class:list={['value', metric.status !== 'measured' && 'unknown']}>{formatMetric(metric)}</span>
                                 {metric.status === 'measured'
                                   ? <a class="source" href={metric.source_url} target="_blank" rel="noreferrer">{metric.source_name}{metric.tool_version ? ` · ${metric.tool_version}` : ''} ↗</a>
@@ -414,18 +418,18 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
           <SpecTable title="가격 비교" firstLabel="구분" class="price-table" aName={deviceA.name} bName={deviceB.name}>
             <tr role="row" data-diff={priceLabel(deviceA) !== priceLabel(deviceB) ? 'true' : 'false'}>
               <th scope="row" role="rowheader">{priceRowLabel}</th>
-              <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><span class="value">{priceA ? formatMoney(priceA.base_price, priceA.currency) : '미확인'}</span>{priceA?.source_url && <a class="source" href={priceA.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
-              <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><span class="value">{priceB ? formatMoney(priceB.base_price, priceB.currency) : '미확인'}</span>{priceB?.source_url && <a class="source" href={priceB.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
+              <td role="cell"><span class="value">{priceA ? formatMoney(priceA.base_price, priceA.currency) : '미확인'}</span>{priceA?.source_url && <a class="source" href={priceA.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
+              <td role="cell"><span class="value">{priceB ? formatMoney(priceB.base_price, priceB.currency) : '미확인'}</span>{priceB?.source_url && <a class="source" href={priceB.source_url} target="_blank" rel="noreferrer">가격 출처 ↗</a>}</td>
             </tr>
             <tr role="row" data-diff={(priceA?.cto_note ?? '미확인') !== (priceB?.cto_note ?? '미확인') ? 'true' : 'false'}>
               <th scope="row" role="rowheader">CTO 옵션</th>
-              <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><small class="reason">{priceA?.cto_note ?? '미확인'}</small></td>
-              <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><small class="reason">{priceB?.cto_note ?? '미확인'}</small></td>
+              <td role="cell"><small class="reason">{priceA?.cto_note ?? '미확인'}</small></td>
+              <td role="cell"><small class="reason">{priceB?.cto_note ?? '미확인'}</small></td>
             </tr>
             <tr role="row" data-diff={(priceA?.price_note ?? '—') !== (priceB?.price_note ?? '—') ? 'true' : 'false'}>
               <th scope="row" role="rowheader">가격 메모</th>
-              <td role="cell" data-device={deviceA.name}><span class="cell-device">{deviceA.name}</span><small class="reason">{priceA?.price_note ?? '—'}</small></td>
-              <td role="cell" data-device={deviceB.name}><span class="cell-device">{deviceB.name}</span><small class="reason">{priceB?.price_note ?? '—'}</small></td>
+              <td role="cell"><small class="reason">{priceA?.price_note ?? '—'}</small></td>
+              <td role="cell"><small class="reason">{priceB?.price_note ?? '—'}</small></td>
             </tr>
           </SpecTable>
           {priceIssue && <p class="price-note">{priceIssue} 수치 차이 카드에는 가격을 포함하지 않습니다.</p>}

@@ -131,7 +131,6 @@
 .summary-value { padding: 12px 16px; font-size: var(--text-base); line-height: 1.55; border-left: 1px solid var(--color-line); }
 .summary-value-a { color: var(--color-ink-strong); font-weight: 600; }
 .summary-value-b { color: var(--color-ink-muted); }
-.cell-device { display: none; }
 
 /* 스펙·가격 표 (비교 전용 규칙) */
 .spec-subsections { display: flex; flex-direction: column; gap: var(--space-6); }
@@ -270,5 +269,4 @@ body.measured-only .spec-table tbody tr[data-measured="false"] { display: none; 
   .value, .summary-value, .metric-value, .summary-label { color: #111; }
   .source, .reason, .verdict-note, .key-device-icon { color: #333; }
   .source[href]::after, .flag-source[href]::after, .debunk-source[href]::after { content: " (" attr(href) ")"; font-size: 10px; word-break: break-all; }
-  .cell-device { display: none !important; }
 }

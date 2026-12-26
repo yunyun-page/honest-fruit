@@ -35,7 +35,6 @@
   --color-source-ink: var(--mono-ink);
   --color-reason-ink: var(--mono-muted-ink);
   --color-accordion-ink: var(--mono-ink);
-  --color-cell-device: var(--mono-charcoal);
   --color-verdict-ink: var(--mono-ink);
   --color-verdict-muted: var(--mono-charcoal);
   --color-verdict-note: var(--mono-muted-ink);
@@ -285,7 +284,6 @@ html { scrollbar-color: var(--color-control-border) var(--color-shell); scroll-p
     --color-source-ink: var(--mono-paper);
     --color-reason-ink: var(--mono-graphite);
     --color-accordion-ink: var(--mono-paper);
-    --color-cell-device: var(--mono-linen);
     --color-verdict-ink: var(--mono-paper);
     --color-verdict-muted: var(--mono-linen);
     --color-verdict-note: var(--mono-graphite);
