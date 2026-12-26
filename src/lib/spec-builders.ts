@@ -60,6 +60,18 @@ const resolvePredecessorName = (device: Device): string => {
   return PREDECESSOR_NAMES[device.predecessor_id] ?? device.predecessor_id;
 };
 
+/** 선택적 공식 사양 문자열. 누락 시 '미측정 + 사유'를 표시하고 0·빈값으로 대체하지 않는다. */
+const specOrUnmeasured = (value: string | undefined, reason: string): string =>
+  value ?? `미측정 (${reason})`;
+
+/** 선택적 공식 사양 무게(g). 누락 시 '미측정 + 사유'를 표시한다. */
+const weightOrUnmeasured = (value: number | undefined, reason: string): string =>
+  value != null ? `${value.toLocaleString('ko-KR')} g` : `미측정 (${reason})`;
+
+/** 선택적 공식 사양 마감 목록. 누락 시 '미측정 + 사유'를 표시한다. */
+const finishesOrUnmeasured = (value: string[] | undefined, reason: string): string =>
+  value ? value.join(', ') : `미측정 (${reason})`;
+
 const identityRows = (a: Device, b: Device, newestReleaseByGroup: Map<string, string>): Row[] => [
   { label: '모델 식별자', a: a.model_identifier, b: b.model_identifier },
   { label: '폼팩터', a: `${GROUP_LABEL[a.comparison_group]} ${subLineupLabel(a.comparison_group, a.sub_lineup)}`, b: `${GROUP_LABEL[b.comparison_group]} ${subLineupLabel(b.comparison_group, b.sub_lineup)}` },
@@ -106,9 +118,10 @@ function buildMacSpecs(A: MacDevice, B: MacDevice, newestReleaseByGroup: Map<str
     { title: '기본 식별', eyebrow: '01 / IDENTITY', rows: [
       ...identityRows(A, B, newestReleaseByGroup),
       { label: '화면 크기', a: A.screen_size_inch == null ? '데스크톱' : `${A.screen_size_inch}"`, b: B.screen_size_inch == null ? '데스크톱' : `${B.screen_size_inch}"` },
-      { label: '크기', a: text(A.dimensions), b: text(B.dimensions) },
-      { label: '무게', a: weightText(A), b: weightText(B) },
-      { label: '마감', a: finishesText(A), b: finishesText(B) },
+      { label: '크기', a: specOrUnmeasured(A.dimensions, '크기 정보 미수록'), b: specOrUnmeasured(B.dimensions, '크기 정보 미수록') },
+      { label: '무게', a: weightOrUnmeasured(A.weight_g, '무게 정보 미수록'), b: weightOrUnmeasured(B.weight_g, '무게 정보 미수록') },
+      { label: '마감', a: finishesOrUnmeasured(A.finishes, '마감 정보 미수록'), b: finishesOrUnmeasured(B.finishes, '마감 정보 미수록') },
+      { label: '방수', a: '해당 없음', b: '해당 없음' },
     ] },
     { title: '칩셋 & 아키텍처', eyebrow: '02 / SoC', rows: [
       row('제조 공정', (m) => text(m.soc.process_node_label)),
