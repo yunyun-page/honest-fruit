@@ -1,6 +1,52 @@
 // @ts-check
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
+
+/**
+ * src/data/groups/*.ts, catalog.ts, summaries.ts 변경 시
+ * src/data/compare-routing-index.ts 를 dev·build 모두에서 자동 동기화한다.
+ */
+function syncCompareIndexPlugin() {
+  const rootDir = process.cwd();
+  const dataDir = path.join(rootDir, 'src/data');
+  const generatedFile = path.join(dataDir, 'compare-routing-index.ts');
+  const tsxCli = path.join(rootDir, 'node_modules/tsx/dist/cli.mjs');
+  const scriptPath = path.join(rootDir, 'scripts/generate-compare-index.ts');
+  let lastSyncAt = 0;
+
+  const syncIndex = () => {
+    execFileSync(process.execPath, [tsxCli, scriptPath], {
+      cwd: rootDir,
+      stdio: 'inherit',
+    });
+  };
+
+  return {
+    name: 'honest-fruit-sync-compare-index',
+    buildStart() {
+      const now = Date.now();
+      if (now - lastSyncAt < 2000) return;
+      lastSyncAt = now;
+      syncIndex();
+    },
+    configureServer(/** @type {import('vite').ViteDevServer} */ server) {
+      const isWatchedDataFile = (/** @type {string} */ file) => {
+        const resolved = path.resolve(file);
+        if (resolved === generatedFile) return false;
+        return resolved.startsWith(`${dataDir}${path.sep}`) && resolved.endsWith('.ts');
+      };
+      const onDataChange = (/** @type {string} */ file) => {
+        if (!isWatchedDataFile(file)) return;
+        syncIndex();
+      };
+      server.watcher.on('change', onDataChange);
+      server.watcher.on('add', onDataChange);
+      server.watcher.on('unlink', onDataChange);
+    },
+  };
+}
 
 /** 기본 프로덕션 도메인. PUBLIC_SITE_URL 미설정 시 사용한다. */
 const DEFAULT_SITE = 'https://honestfruit.yunyun.page';
@@ -39,6 +85,7 @@ export default defineConfig({
   output: 'server',
   adapter: cloudflare({ imageService: 'passthrough' }),
   vite: {
+    plugins: [syncCompareIndexPlugin()],
     build: {
       // 페이지 스크립트를 인라인하지 않고 항상 외부 번들 파일로 낸다(CSP script-src에 'unsafe-inline' 불필요).
       assetsInlineLimit: 0,
