@@ -7,7 +7,6 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import { GROUP_LABEL } from '../../data/group-meta';
 import {
   COMPARE_MODEL_INDEX,
-  DEFAULT_PAIR_HREF_BY_GROUP,
   GROUP_TABS as groupTabs,
   getDefaultPairIds,
   getModelGroup,
@@ -40,8 +39,7 @@ const defaultPairA = getDefaultPairIds(aId);
 const allowedCrossPair = !!defaultPairA
   && ((defaultPairA[0] === aId && defaultPairA[1] === bId) || (defaultPairA[0] === bId && defaultPairA[1] === aId));
 if (aId === bId || (groupA !== groupB && !allowedCrossPair)) {
-  const fallbackHref = DEFAULT_PAIR_HREF_BY_GROUP[groupA] ?? '/';
-  return Astro.redirect(fallbackHref, 302);
+  return new Response(null, { status: 404 });
 }
 
 // 유효한 요청에서만 필요한 1~2개 그룹 모듈을 동적으로 로드한다.
