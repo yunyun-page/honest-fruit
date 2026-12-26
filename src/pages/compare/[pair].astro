@@ -4,39 +4,51 @@ import '../../styles/compare.css';
 import GroupIcon from '../../components/GroupIcon.astro';
 import SpecTable from '../../components/SpecTable.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
-import { modelsById, defaultPairForGroup, defaultPairForModel, GROUP_LABEL } from '../../data/models';
+import { GROUP_LABEL } from '../../data/group-meta';
+import {
+  COMPARE_MODEL_INDEX,
+  DEFAULT_PAIR_HREF_BY_GROUP,
+  GROUP_TABS as groupTabs,
+  getDefaultPairIds,
+  getModelGroup,
+} from '../../data/compare-routing-index';
+import { loadGroupModels } from '../../data/group-loader';
 import { CHECKED_AT, SITE_FALLBACK_URL } from '../../data/constants';
 import { formatMetric, isMacDevice } from '../../schemas/device-types';
 import { buildShareMetrics, formatMoney, hasCpuArchitectureChange, makePriceRow, pickPrice, priceCompareIssue, priceTypeLabel, sortByDifference } from '../../lib/compare';
 import { buildVerdict, buildWorkloadNotes } from '../../lib/verdict';
 import { deviceMeasurements } from '../../lib/measured';
 import { priceLabel, shortName } from '../../lib/format';
-import { buildCompareSpecs, type Row } from '../../lib/spec-builders';
-import {
-  defaultNewestReleaseByGroup,
-  groupTabs,
-  pickerGroupsByCategory,
-  productImageSet,
-} from '../../lib/compare-index';
+import { buildCompareSpecs, defaultNewestReleaseByGroup, type Row } from '../../lib/spec-builders';
+import { buildPickerSections, productImageSet } from '../../lib/compare-picker';
 import { BUILD_VERSION } from '../../lib/version';
 
 export const prerender = false;
 
 const [aId, bId] = Astro.params.pair?.split('-vs-') ?? [];
-const deviceA = aId ? modelsById.get(aId) : undefined;
-const deviceB = bId ? modelsById.get(bId) : undefined;
+const metaA = aId ? COMPARE_MODEL_INDEX[aId] : undefined;
+const metaB = bId ? COMPARE_MODEL_INDEX[bId] : undefined;
 // 없는 모델 id를 포함한 쌍은 존재하지 않는 페이지로 처리한다(홈 302 아님).
-if (!deviceA || !deviceB) return new Response(null, { status: 404 });
+if (!metaA || !metaB) return new Response(null, { status: 404 });
+const groupA = getModelGroup(metaA);
+const groupB = getModelGroup(metaB);
+const defaultPairA = getDefaultPairIds(aId);
 // 자기 자신 비교, 그룹 간 비교는 의미가 없으므로 기본쌍으로 돌려보낸다.
 // 예외: 그룹에 모델이 1개뿐인 경우의 지정 기본쌍(예: Mac Pro ↔ Mac Studio)은 허용한다.
-const allowedCrossPair = (() => {
-  const pair = defaultPairForModel(deviceA);
-  return !!pair && ((pair[0].id === aId && pair[1].id === bId) || (pair[0].id === bId && pair[1].id === aId));
-})();
-if (aId === bId || (deviceA.comparison_group !== deviceB.comparison_group && !allowedCrossPair)) {
-  const fallback = defaultPairForGroup(deviceA?.comparison_group ?? deviceB?.comparison_group ?? 'macbook');
-  return Astro.redirect(fallback ? `/compare/${fallback[0].id}-vs-${fallback[1].id}` : '/', 302);
+const allowedCrossPair = !!defaultPairA
+  && ((defaultPairA[0] === aId && defaultPairA[1] === bId) || (defaultPairA[0] === bId && defaultPairA[1] === aId));
+if (aId === bId || (groupA !== groupB && !allowedCrossPair)) {
+  const fallbackHref = DEFAULT_PAIR_HREF_BY_GROUP[groupA] ?? '/';
+  return Astro.redirect(fallbackHref, 302);
 }
+
+// 유효한 요청에서만 필요한 1~2개 그룹 모듈을 동적으로 로드한다.
+const [groupAModels, groupBModels] = groupA === groupB
+  ? [await loadGroupModels(groupA), undefined]
+  : await Promise.all([loadGroupModels(groupA), loadGroupModels(groupB)]);
+const deviceA = groupAModels.find((model) => model.id === aId);
+const deviceB = (groupBModels ?? groupAModels).find((model) => model.id === bId);
+if (!deviceA || !deviceB) return new Response(null, { status: 404 });
 
 Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800');
 
@@ -148,16 +160,16 @@ const baseRamA = isMacDevice(deviceA) ? deviceA.memory.base_ram_gb : null;
 const ramOptionsB = isMacDevice(deviceB) ? deviceB.memory.available_ram_options_gb : null;
 const baseRamB = isMacDevice(deviceB) ? deviceB.memory.base_ram_gb : null;
 
-const pickerSections = pickerGroupsByCategory.get(deviceA.comparison_group) ?? [];
+const pickerSections = buildPickerSections(deviceA.comparison_group, groupAModels);
 
 const pageTitle = `${deviceA.name} vs ${deviceB.name} | HonestFruit`;
 const siteBase = Astro.site ?? new URL(SITE_FALLBACK_URL);
 // 기본 비교쌍은 빌드 시 생성한 전용 OG 이미지를 쓰고, 나머지는 공통 이미지로 폴백한다.
-const pairOg = [defaultPairForModel(deviceA), defaultPairForModel(deviceB)].find((pair) =>
-  pair && ((pair[0].id === aId && pair[1].id === bId) || (pair[0].id === bId && pair[1].id === aId)));
+const pairOg = [defaultPairA, getDefaultPairIds(bId)].find((pair) =>
+  pair && ((pair[0] === aId && pair[1] === bId) || (pair[0] === bId && pair[1] === aId)));
 // 역순 URL(B-vs-A)로 열려도 페이지는 그대로 서빙하되 canonical은 기본 순서(A-vs-B)로 모은다.
-const canonicalUrl = new URL(pairOg ? `/compare/${pairOg[0].id}-vs-${pairOg[1].id}` : Astro.url.pathname, siteBase).href;
-const ogImage = new URL(pairOg ? `/og/pairs/${pairOg[0].id}-vs-${pairOg[1].id}.png` : '/og-default.png', siteBase).href;
+const canonicalUrl = new URL(pairOg ? `/compare/${pairOg[0]}-vs-${pairOg[1]}` : Astro.url.pathname, siteBase).href;
+const ogImage = new URL(pairOg ? `/og/pairs/${pairOg[0]}-vs-${pairOg[1]}.png` : '/og-default.png', siteBase).href;
 const pageDescription = `${deviceA.name} vs ${deviceB.name} — 공식 사양과 출처가 확인된 실측값을 비교합니다. 확인되지 않은 값은 0으로 채우지 않습니다.`;
 const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 확인되지 않은 값은 미측정으로 표시합니다.`;
 ---
