@@ -81,7 +81,7 @@ const logEntries = recentMeasurementLog(models, 12);
           <div class="log-cards">
             {logEntries.map((entry) => (
               <article class="log-card">
-                <div class="log-card-top"><span class="log-card-date">{entry.date}</span><a class="log-card-source" href={entry.sourceUrl} target="_blank" rel="noreferrer">{entry.sourceName} ↗</a></div>
+                <div class="log-card-top"><span class="log-card-date">{entry.date}</span><a class="log-card-source source-ref-link" href={entry.sourceUrl} target="_blank" rel="noreferrer">{entry.sourceName} ↗</a></div>
                 <h3 class="log-card-model">{entry.modelName}</h3>
                 <div class="log-card-bottom"><span class="log-card-label">{entry.label}</span><span class="log-card-value">{entry.valueText}</span></div>
               </article>

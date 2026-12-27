@@ -14,9 +14,9 @@ import {
   modelsById,
   modelsInGroup,
 } from '../src/data/models';
-import { buildNewestReleaseByGroup, statusLabel } from '../src/lib/format';
+import { buildNewestReleaseByGroup, hasNewerModelInSlot, statusLabel } from '../src/lib/format';
 import { hashVersion } from '../src/lib/hash-version';
-import { isMacDevice, type ComparisonGroup, type Device } from '../src/schemas/device-types';
+import type { ComparisonGroup } from '../src/schemas/device-types';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const targetFile = path.join(rootDir, 'src/data/compare-routing-index.ts');
@@ -32,19 +32,6 @@ function assertCleanField(value: string, fieldName: string): string {
     throw new Error(`[compare-index] ${fieldName}에 탭/개행 문자가 포함되어 있습니다: ${value}`);
   }
   return value;
-}
-
-function hasNewerModelInSlot(model: Device, allModels: Device[]): boolean {
-  if (model.release_date === 'unknown') return false;
-  return allModels.some((other) => {
-    if (other.id === model.id || other.comparison_group !== model.comparison_group) return false;
-    if (other.sub_lineup !== model.sub_lineup || other.chip_tier !== model.chip_tier) return false;
-    if (other.release_date === 'unknown') return false;
-    if (isMacDevice(model)) {
-      if (!isMacDevice(other) || other.screen_size_inch !== model.screen_size_inch) return false;
-    }
-    return other.release_date > model.release_date;
-  });
 }
 
 export function buildCompareRoutingIndexSource(): string {
@@ -133,10 +120,6 @@ export const GROUP_TABS: CompareGroupTab[] = COMPARISON_GROUPS.map((group, idx) 
     href: href || null,
   };
 });
-
-export const DEFAULT_PAIR_HREF_BY_GROUP: Record<ComparisonGroup, string | null> = Object.fromEntries(
-  GROUP_TABS.map((tab) => [tab.group, tab.href]),
-) as Record<ComparisonGroup, string | null>;
 
 export const PREDECESSOR_NAMES: Record<string, string> = Object.fromEntries(
   ${JSON.stringify(predecessorRows.join('\n'))}.split('\\n').map((line) => line.split('\\t')),

@@ -5,11 +5,17 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import sharp from 'sharp';
 import { models, defaultPairForModel } from '../src/data/models';
 import { isMacDevice, type Device } from '../src/schemas/device';
+
+const writeIfChanged = (filePath: string, content: string): void => {
+  const prev = existsSync(filePath) ? readFileSync(filePath, 'utf8') : null;
+  if (prev !== content) writeFileSync(filePath, content, 'utf8');
+};
 
 const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/og/pairs');
 const escapeXml = (value: string) => value.replace(/[&<>"']/g, (char) =>
@@ -113,7 +119,8 @@ const imageIds = readdirSync(imageDir)
   .filter((name) => name.endsWith('.webp'))
   .map((name) => name.slice(0, -'.webp'.length))
   .sort();
-writeFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/image-ids.json'), `${JSON.stringify(imageIds, null, 2)}\n`);
+const imageIdsPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/image-ids.json');
+writeIfChanged(imageIdsPath, `${JSON.stringify(imageIds, null, 2)}\n`);
 
 mkdirSync(outDir, { recursive: true });
 const pairs = new Map<string, [Device, Device]>();
@@ -141,24 +148,35 @@ const loadManifest = (): Record<string, string> => {
 };
 const manifest = loadManifest();
 const startedAt = Date.now();
+const entries = [...pairs.entries()];
+const concurrency = Math.max(1, Math.min(8, os.availableParallelism()));
+let cursor = 0;
 let generated = 0;
 let skipped = 0;
-await Promise.all([...pairs.entries()].map(async ([key, [a, b]]) => {
-  const svg = svgFor(a, b);
-  const hash = createHash('sha256').update(svg).digest('hex');
-  const outPath = path.join(outDir, `${key}.png`);
-  if (manifest[key] === hash && existsSync(outPath)) {
-    skipped += 1;
-    return;
+
+const worker = async () => {
+  while (cursor < entries.length) {
+    const index = cursor;
+    cursor += 1;
+    const [key, [a, b]] = entries[index];
+    const svg = svgFor(a, b);
+    const hash = createHash('sha256').update('palette32-c6:').update(svg).digest('hex');
+    const outPath = path.join(outDir, `${key}.png`);
+    if (manifest[key] === hash && existsSync(outPath)) {
+      skipped += 1;
+      continue;
+    }
+    await sharp(Buffer.from(svg)).png({ palette: true, colours: 32, compressionLevel: 6 }).toFile(outPath);
+    manifest[key] = hash;
+    generated += 1;
   }
-  await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(outPath);
-  manifest[key] = hash;
-  generated += 1;
-}));
+};
+
+await Promise.all(Array.from({ length: Math.min(concurrency, entries.length) }, () => worker()));
 for (const key of Object.keys(manifest)) {
   if (!pairs.has(key)) delete manifest[key];
 }
 const sortedManifest = Object.fromEntries(Object.entries(manifest).sort(([x], [y]) => x.localeCompare(y)));
-writeFileSync(manifestPath, `${JSON.stringify(sortedManifest, null, 2)}\n`);
+writeIfChanged(manifestPath, `${JSON.stringify(sortedManifest, null, 2)}\n`);
 
 console.log(`✓ OG 이미지 ${generated}개 생성, ${skipped}개 건너뜀 (${Date.now() - startedAt}ms): public/og/pairs/`);

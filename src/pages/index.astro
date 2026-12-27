@@ -8,13 +8,10 @@ import {
 } from '../data/models';
 import { CHECKED_AT, SITE_FALLBACK_URL } from '../data/constants';
 import { measuredCoverage } from '../lib/measured';
-import { pickPrice } from '../lib/compare';
+import { formatMoney, pickPrice } from '../lib/compare';
 import { isMacDevice } from '../schemas/device-types';
 
 export const prerender = true;
-
-/* 정렬·표시용 가격: 비교 페이지와 같은 USD 기준(pickPrice)을 쓴다. 없으면 null(맨 아래). */
-const sortPrice = (model: Parameters<typeof pickPrice>[0]): number | null => pickPrice(model)?.base_price ?? null;
 
 const siteBase = Astro.site ?? new URL(SITE_FALLBACK_URL);
 const canonicalUrl = new URL('/', siteBase).href;
@@ -22,12 +19,13 @@ const pageDescription = 'Apple 기기의 공식 사양과 출처가 확인된 �
 const groups = COMPARISON_GROUPS.map((group) => {
   const models = modelsInGroup(group).map((model) => {
     const modelPair = defaultPairForModel(model);
+    const priceEntry = pickPrice(model);
     return {
       id: model.id,
       name: model.name,
       chip: model.chip_name,
-      price: sortPrice(model),
-      priceText: (() => { const p = sortPrice(model); return p == null ? '가격 미확인' : `US$${p.toLocaleString('ko-KR')}`; })(),
+      price: priceEntry?.base_price ?? null,
+      priceText: priceEntry ? formatMoney(priceEntry.base_price, priceEntry.currency) : '가격 미확인',
       release: model.release_date === 'unknown' ? '미확인' : model.release_date,
       generation: model.chip_generation,
       group: model.comparison_group,

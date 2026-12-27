@@ -1,12 +1,12 @@
 /**
- * 비교 페이지 클라이언트 동작: 차이만 보기, 디바이스 픽커, 링크 복사, PNG 카드, 진행률.
+ * 비교 페이지 클라이언트 동작: 차이만 보기, 디바이스 픽커, 링크 복사, PNG 카드.
  * 페이지 마크업의 data-* 속성(dataset)에 실어 보낸 데이터만 읽는다.
  */
 
 interface ShareCardData {
   a: string;
   b: string;
-  rows: { label: string; aText: string; bText: string; aRatio: number; bRatio: number; winner: 'a' | 'b' | 'tie' | null; deltaText: string }[];
+  rows: { label: string; aText: string; bText: string; aRatio: number; bRatio: number; winner: 'a' | 'b' | 'tie' | null }[];
 }
 
 const parseJson = <T,>(raw: string | undefined, fallback: T): T => {
@@ -72,7 +72,7 @@ const goToPair = () => {
     // 자기 자신 비교는 의미가 없으므로 이전 B 또는 다른 모델로 되돌린다.
     const alternative = lastB && lastB !== selectA.value
       ? lastB
-      : [...(selectB.options ?? [])].find((option) => option.value !== selectA.value)?.value;
+      : [...selectB.options].find((option) => option.value !== selectA.value)?.value;
     if (!alternative) return;
     selectB.value = alternative;
   }

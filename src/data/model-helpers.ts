@@ -67,8 +67,6 @@ export const URL = {
   iphone16Specs: 'https://www.apple.com/iphone-16/specs',
   iphone16PlusSpecs: 'https://support.apple.com/en-us/121030',
   iphone16eSpecs: 'https://www.apple.com/iphone-16e/specs',
-  iphone18ProSpecs: 'https://support.apple.com/en-us/148590',
-  iphone18ProMaxSpecs: 'https://support.apple.com/en-us/148591',
   newsIphone18: 'https://www.apple.com/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/',
   // iPad
   newsIpadProM5: 'https://www.apple.com/newsroom/2025/10/apple-introduces-the-powerful-new-ipad-pro-with-the-m5-chip',

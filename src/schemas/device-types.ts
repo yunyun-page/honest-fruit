@@ -38,8 +38,6 @@ export const RED_FLAG_CODES = [
   'SLOW_CHARGE',
 ] as const;
 
-export type RedFlagCode = (typeof RED_FLAG_CODES)[number];
-
 export function isMacDevice(device: Device): device is MacDevice {
   return device.comparison_group === 'macbook'
     || device.comparison_group === 'mac-mini'
@@ -50,10 +48,6 @@ export function isMacDevice(device: Device): device is MacDevice {
 
 export function isCatalogDevice(device: Device): device is Extract<Device, { category_label: string }> {
   return 'category_label' in device;
-}
-
-export function isMeasured(metric: Measurement): metric is Extract<Measurement, { status: 'measured' }> {
-  return metric.status === 'measured';
 }
 
 export function formatMetric(metric: Measurement, locale = 'ko-KR'): string {

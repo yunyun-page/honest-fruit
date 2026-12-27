@@ -11,9 +11,11 @@
  *
  * 실패 시 0이 아닌 종료 코드를 반환한다.
  */
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { models, modelsById, COMPARISON_GROUPS } from '../src/data/models';
 import { CHECKED_AT } from '../src/data/constants';
+import { hasNewerModelInSlot, monthIndex } from '../src/lib/format';
 import { DeviceSchema, isMacDevice } from '../src/schemas/device';
 
 type Snapshot = {
@@ -25,14 +27,8 @@ const snapshot = JSON.parse(
   readFileSync(new URL('../src/data/apple-model-identifiers.json', import.meta.url), 'utf8'),
 ) as Snapshot;
 
-// Apple은 A18 Pro 기반 MacBook Neo의 숫자 식별자를 공개하지 않아 이름 그대로 사용한다.
-const ID_FORMAT = /^(?:(Mac|MacBookAir|MacBookPro|Macmini|iMac|MacStudio)\d+,\d+|MacBook Neo)$/;
 const NEUTRAL_MAC_IDS = new Set(['MacBook Neo']);
 
-const monthIndex = (value: string) => {
-  const [year, month] = value.split('-').map(Number);
-  return year * 12 + (month - 1);
-};
 const parseGeneration = (value: string) => {
   const match = /^([MAS])(\d+)$/.exec(value);
   return match ? { family: match[1], number: Number(match[2]) } : null;
@@ -57,19 +53,20 @@ const primaryOwner = new Map<string, string>();
 let macIdCount = 0;
 
 for (const model of models) {
-  // 스키마 재검증
+  // 스키마 검증 + 정적 모델 객체 형태 일치 검증(Zod 기본값 주입·필드 스트립 회귀 방지)
   const parsed = DeviceSchema.safeParse(model);
   if (!parsed.success) {
     problems.push(`${model.id}: 스키마 검증 실패 - ${parsed.error.issues.map((i) => i.message).join(', ')}`);
     continue;
   }
+  try {
+    assert.deepEqual(parsed.data, model);
+  } catch (error) {
+    problems.push(`${model.id}: 스키마 파싱 결과가 원본 정적 모델과 다릅니다 (${error instanceof Error ? error.message : String(error)})`);
+  }
 
   if (ids.has(model.id)) problems.push(`${model.id}: 중복 id`);
   ids.add(model.id);
-
-  if (!COMPARISON_GROUPS.includes(model.comparison_group)) {
-    problems.push(`${model.id}: 알 수 없는 comparison_group ${model.comparison_group}`);
-  }
 
   if (model.predecessor_id) {
     const pred = modelsById.get(model.predecessor_id);
@@ -90,15 +87,7 @@ for (const model of models) {
 
   const mid = model.model_identifier;
   const base = snapshot.models[model.id];
-
-  if (!ID_FORMAT.test(mid)) {
-    idIssues.push({ model: model.id, current: mid, expected: '(예: Mac17,2 / MacBookAir10,1)', source: '-', reason: '형식 오류' });
-  }
-
   const entries = model.model_identifiers;
-  if (!entries.length) {
-    idIssues.push({ model: model.id, current: mid, expected: '(1개 이상)', source: '-', reason: 'model_identifiers 비어 있음' });
-  }
 
   const primaries = entries.filter((e) => e.primary);
   if (primaries.length !== 1) {
@@ -107,20 +96,12 @@ for (const model of models) {
     idIssues.push({ model: model.id, current: mid, expected: primaries[0].identifier, source: '-', reason: 'primary 항목과 model_identifier(대표값) 불일치' });
   }
 
-  for (const e of entries) {
-    if (!ID_FORMAT.test(e.identifier)) {
-      idIssues.push({ model: model.id, current: e.identifier, expected: '(예: Mac17,2 / MacBookAir10,1)', source: e.source_url, reason: '형식 오류' });
-    }
-  }
-
   // primary 충돌(동일 식별자를 대표값으로 쓰는 모델이 2개 이상)
-  if (ID_FORMAT.test(mid)) {
-    const owner = primaryOwner.get(mid);
-    if (owner) {
-      idIssues.push({ model: model.id, current: mid, expected: '(고유 primary)', source: '-', reason: `${owner} 와 primary 식별자 충돌` });
-    } else {
-      primaryOwner.set(mid, model.id);
-    }
+  const owner = primaryOwner.get(mid);
+  if (owner) {
+    idIssues.push({ model: model.id, current: mid, expected: '(고유 primary)', source: '-', reason: `${owner} 와 primary 식별자 충돌` });
+  } else {
+    primaryOwner.set(mid, model.id);
   }
 
   // 공식 스냅샷 대조
@@ -165,31 +146,14 @@ for (const model of models) {
 // Mac은 화면 크기)의 후속 모델이 있으면 단종일은 몰라도 구형임이 분명하므로 경고하지 않는다.
 // 실행일이 아닌 데이터 기준일(CHECKED_AT)을 써서 결과가 시간에 따라 달라지지 않게 한다.
 const currentMonth = monthIndex(CHECKED_AT);
-const hasSuccessorInSlot = (model: (typeof models)[number]) => models.some((other) => {
-  if (other.id === model.id || other.comparison_group !== model.comparison_group) return false;
-  if (other.sub_lineup !== model.sub_lineup || other.chip_tier !== model.chip_tier) return false;
-  if (other.release_date === 'unknown' || model.release_date === 'unknown') return false;
-  if (isMacDevice(model) && isMacDevice(other) && other.screen_size_inch !== model.screen_size_inch) return false;
-  return other.release_date > model.release_date;
-});
 for (const model of models) {
   if (model.discontinued_date) continue;
   if (model.release_date === 'unknown') {
     warnings.push(`${model.id}: 출시일·단종일 모두 미확인 — 현행 여부 확인 필요`);
     continue;
   }
-  if (currentMonth - monthIndex(model.release_date) > 24 && !hasSuccessorInSlot(model)) {
+  if (currentMonth - monthIndex(model.release_date) > 24 && !hasNewerModelInSlot(model, models)) {
     warnings.push(`${model.id}: 출시 ${model.release_date}, 같은 슬롯 후속 없이 2년 초과 — 단종일 확인 필요`);
-  }
-}
-
-// 그룹별 기본 비교쌍이 생성되는지 확인(데이터가 있는 그룹).
-for (const group of COMPARISON_GROUPS) {
-  const inGroup = models.filter((m) => m.comparison_group === group);
-  if (inGroup.length === 0) continue;
-  const latest = inGroup.find((m) => m.discontinued_date === null) ?? inGroup[0];
-  if (latest && latest.predecessor_id && !modelsById.has(latest.predecessor_id)) {
-    problems.push(`${group}: 최신 모델 ${latest.id} 의 predecessor 가 없습니다.`);
   }
 }
 
