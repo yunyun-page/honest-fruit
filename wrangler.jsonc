@@ -12,8 +12,13 @@
 		{ "pattern": "honestfruit.yunyun.page", "custom_domain": true, "zone_name": "yunyun.page" }
 	],
 	"workers_dev": false,
+	"cache": {
+		"enabled": true,
+		"cross_version_cache": false
+	},
 	"observability": {
 		"enabled": true,
+		"head_sampling_rate": 0.1,
 		"traces": { "enabled": true, "head_sampling_rate": 0.1 }
 	}
 }

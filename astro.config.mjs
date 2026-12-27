@@ -1,8 +1,9 @@
 // @ts-check
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
+import { cacheCloudflare } from '@astrojs/cloudflare/cache';
 
 /**
  * src/data/groups/*.ts, catalog.ts, summaries.ts 변경 시
@@ -14,7 +15,10 @@ function syncCompareIndexPlugin() {
   const generatedFile = path.join(dataDir, 'compare-routing-index.ts');
   const tsxCli = path.join(rootDir, 'node_modules/tsx/dist/cli.mjs');
   const scriptPath = path.join(rootDir, 'scripts/generate-compare-index.ts');
-  let lastSyncAt = 0;
+  let syncedOnBuildStart = false;
+  let debounceTimer = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined);
+  let asyncSyncRunning = false;
+  let asyncSyncPending = false;
 
   const syncIndex = () => {
     execFileSync(process.execPath, [tsxCli, scriptPath], {
@@ -23,12 +27,29 @@ function syncCompareIndexPlugin() {
     });
   };
 
+  const syncIndexAsync = () => {
+    if (asyncSyncRunning) {
+      asyncSyncPending = true;
+      return;
+    }
+    asyncSyncRunning = true;
+    execFile(process.execPath, [tsxCli, scriptPath], { cwd: rootDir }, (error, stdout, stderr) => {
+      if (stdout) process.stdout.write(stdout);
+      if (stderr) process.stderr.write(stderr);
+      if (error) console.error('[compare-index] 자동 동기화 실패:', error.message);
+      asyncSyncRunning = false;
+      if (asyncSyncPending) {
+        asyncSyncPending = false;
+        syncIndexAsync();
+      }
+    });
+  };
+
   return {
     name: 'honest-fruit-sync-compare-index',
     buildStart() {
-      const now = Date.now();
-      if (now - lastSyncAt < 2000) return;
-      lastSyncAt = now;
+      if (syncedOnBuildStart) return;
+      syncedOnBuildStart = true;
       syncIndex();
     },
     configureServer(/** @type {import('vite').ViteDevServer} */ server) {
@@ -39,7 +60,11 @@ function syncCompareIndexPlugin() {
       };
       const onDataChange = (/** @type {string} */ file) => {
         if (!isWatchedDataFile(file)) return;
-        syncIndex();
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          debounceTimer = undefined;
+          syncIndexAsync();
+        }, 150);
       };
       server.watcher.on('change', onDataChange);
       server.watcher.on('add', onDataChange);
@@ -86,6 +111,9 @@ export default defineConfig({
   // 서버 코드에서 Astro.session을 사용하지 않으므로 미사용 SESSION KV 바인딩과 세션 드라이버 청크를 비활성화한다.
   session: false,
   adapter: cloudflare({ imageService: 'passthrough' }),
+  cache: {
+    provider: cacheCloudflare(),
+  },
   vite: {
     plugins: [syncCompareIndexPlugin()],
     build: {

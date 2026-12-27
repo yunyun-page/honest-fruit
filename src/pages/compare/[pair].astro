@@ -20,6 +20,13 @@ import { deviceMeasurements } from '../../lib/measured';
 import { priceLabel, shortName } from '../../lib/format';
 import { buildCompareSpecs, defaultNewestReleaseByGroup, type Row } from '../../lib/spec-builders';
 import { buildPickerSections, productImageSet } from '../../lib/compare-picker';
+import {
+  COMPARE_CACHE_CONTROL,
+  COMPARE_EDGE_MAX_AGE_SECONDS,
+  COMPARE_EDGE_SWR_SECONDS,
+  compareCacheTags,
+  isCacheablePairRequest,
+} from '../../lib/edge-cache';
 import { BUILD_VERSION } from '../../lib/version';
 
 /** 양쪽 모두 미측정인 행 수를 세어 아코디언 헤더에 표시한다. */
@@ -29,12 +36,18 @@ const countUnmeasured = (rows: { a: { status: string }; b: { status: string } }[
 export const prerender = false;
 
 const parts = Astro.params.pair?.split('-vs-') ?? [];
-if (parts.length !== 2 || !parts[0] || !parts[1]) return new Response(null, { status: 404 });
+if (parts.length !== 2 || !parts[0] || !parts[1]) {
+  Astro.cache.set(false);
+  return new Response(null, { status: 404 });
+}
 const [aId, bId] = parts;
 const metaA = COMPARE_MODEL_INDEX[aId];
 const metaB = COMPARE_MODEL_INDEX[bId];
 // 없는 모델 id를 포함한 쌍은 존재하지 않는 페이지로 처리한다(홈 302 아님).
-if (!metaA || !metaB) return new Response(null, { status: 404 });
+if (!metaA || !metaB) {
+  Astro.cache.set(false);
+  return new Response(null, { status: 404 });
+}
 const groupA = getModelGroup(metaA);
 const groupB = getModelGroup(metaB);
 const defaultPairA = getDefaultPairIds(aId);
@@ -43,6 +56,7 @@ const defaultPairA = getDefaultPairIds(aId);
 const allowedCrossPair = !!defaultPairA
   && ((defaultPairA[0] === aId && defaultPairA[1] === bId) || (defaultPairA[0] === bId && defaultPairA[1] === aId));
 if (aId === bId || (groupA !== groupB && !allowedCrossPair)) {
+  Astro.cache.set(false);
   return new Response(null, { status: 404 });
 }
 
@@ -52,7 +66,10 @@ const [groupAModels, groupBModels] = groupA === groupB
   : await Promise.all([loadGroupModels(groupA), loadGroupModels(groupB)]);
 const deviceA = groupAModels.find((model) => model.id === aId);
 const deviceB = (groupBModels ?? groupAModels).find((model) => model.id === bId);
-if (!deviceA || !deviceB) return new Response(null, { status: 404 });
+if (!deviceA || !deviceB) {
+  Astro.cache.set(false);
+  return new Response(null, { status: 404 });
+}
 
 /* 용량별 가격 행: 양쪽 기기의 가격 엔트리 중 capacity_gb가 있는 항목을 용량별로 집계한다. 데이터에 capacity_gb가 없는 모델은 행이 생성되지 않는다. */
 const capacityRows = (() => {
@@ -67,7 +84,16 @@ const capacityRows = (() => {
   }));
 })();
 
-Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800');
+Astro.response.headers.set('Cache-Control', COMPARE_CACHE_CONTROL);
+if (isCacheablePairRequest(Astro.url, Astro.request.method)) {
+  Astro.cache.set({
+    maxAge: COMPARE_EDGE_MAX_AGE_SECONDS,
+    swr: COMPARE_EDGE_SWR_SECONDS,
+    tags: compareCacheTags(BUILD_VERSION),
+  });
+} else {
+  Astro.cache.set(false);
+}
 
 const builtSpecs = buildCompareSpecs(deviceA, deviceB, defaultNewestReleaseByGroup);
 const { specGroups, metricGroups, keyRows } = builtSpecs;
