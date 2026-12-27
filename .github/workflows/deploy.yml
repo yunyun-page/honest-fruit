@@ -2,8 +2,16 @@ name: Validate and deploy
 
 on:
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - 'reports/**'
+      - '**.md'
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'reports/**'
+      - '**.md'
   workflow_dispatch:
 
 permissions:
@@ -28,16 +36,6 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
-      - name: Audit dependencies
-        run: npm audit --audit-level=high
-      - name: Validate Astro and TypeScript
-        run: npm run check
-      - name: Validate device dataset
-        run: npm run validate:data
-      - name: Test comparison logic
-        run: npm test
-      - name: Test endpoints and SSR rendering
-        run: npm run test:vitest
       - name: Restore generated OG image cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -45,13 +43,37 @@ jobs:
           key: og-pairs-${{ hashFiles('scripts/og-manifest.json') }}
           restore-keys: |
             og-pairs-
-      - name: Build for Cloudflare Workers
+      - name: Validate data, generate OG, and build once
         env:
           # 변수 미설정 환경(포크 PR)에서도 엄격 모드 빌드가 실패하지 않도록 기본 도메인으로 폴백한다.
           # 실제 배포(main)는 저장소 변수 PUBLIC_SITE_URL을 그대로 사용한다.
           PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://honestfruit.yunyun.page' }}
           SITE_URL_STRICT: '1'
         run: npm run build
+      - name: Audit, typecheck, and test in parallel
+        env:
+          HONEST_FRUIT_REUSE_DIST: '1'
+        run: |
+          status=0
+          npm audit --audit-level=high & p1=$!
+          npm run check & p2=$!
+          npm test & p3=$!
+          npm run test:vitest & p4=$!
+          wait "$p1" || status=1
+          wait "$p2" || status=1
+          wait "$p3" || status=1
+          wait "$p4" || status=1
+          exit "$status"
+      - name: Upload Cloudflare Worker build artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cloudflare-worker-dist
+          include-hidden-files: true
+          retention-days: 1
+          path: |
+            dist
+            .wrangler/deploy
 
   deploy:
     needs: validate
@@ -67,25 +89,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Download Cloudflare Worker build artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          node-version: 24
-          cache: npm
-      - name: Install locked dependencies
-        run: npm ci
-      - name: Restore generated OG image cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: public/og/pairs
-          key: og-pairs-${{ hashFiles('scripts/og-manifest.json') }}
-          restore-keys: |
-            og-pairs-
-      - name: Build for Cloudflare Workers
-        env:
-          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://honestfruit.yunyun.page' }}
-          SITE_URL_STRICT: '1'
-        run: npm run build
+          name: cloudflare-worker-dist
       - name: Deploy production Worker
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
         with:
