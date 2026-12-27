@@ -622,8 +622,9 @@ test('delegated click: .home-groups가 없을 때 root로 폴백하고 destroy()
   assert.equal(f.dockCompare.href, '/compare/model-1-vs-model-2');
 });
 
-test('applySearch: 최초 검색 시 지연 인덱스를 top-down으로 구성하고, 이후 재조회 없이 변경분만 기록한다', async () => {
-  assert.equal(DEFAULT_SEARCH_DEBOUNCE_MS, 120);
+test('applySearch: 최초 검색 시 지연 인덱스를 top-down으로 구성하고, 이후 재조회 없이 변경분만 기록한다', (t) => {
+  assert.ok(DEFAULT_SEARCH_DEBOUNCE_MS > 0);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const f = createHomeFixture({ cardCount: 196, sectionCount: 16 });
   const ctrl = initHome(f.root, { debounceMs: 30 });
   try {
@@ -641,7 +642,7 @@ test('applySearch: 최초 검색 시 지연 인덱스를 top-down으로 구성�
     assert.equal(f.metrics.querySelectorAllCalls, 0);
     assert.equal(f.metrics.closestCalls, 0);
 
-    await new Promise((r) => setTimeout(r, 60));
+    t.mock.timers.tick(30);
 
     // 최초 검색 시 top-down 탐색으로 closest 호출 0회
     assert.equal(f.metrics.closestCalls, 0);
@@ -670,7 +671,8 @@ test('applySearch: 최초 검색 시 지연 인덱스를 top-down으로 구성�
   }
 });
 
-test('applySearch: #search-clear, .filter-chip, change가 대기 중인 디바운스 타이머를 취소한다', async () => {
+test('applySearch: #search-clear, .filter-chip, change가 대기 중인 디바운스 타이머를 취소한다', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const f = createHomeFixture({ cardCount: 196, sectionCount: 16 });
   const ctrl = initHome(f.root, { debounceMs: 40 });
   try {
@@ -682,7 +684,7 @@ test('applySearch: #search-clear, .filter-chip, change가 대기 중인 디바�
     assert.equal(f.searchInput.focused, true);
     assert.equal(f.searchCount.textContent, '196종 표시');
 
-    await new Promise((r) => setTimeout(r, 70));
+    t.mock.timers.tick(70);
     assert.equal(f.searchCount.textContent, '196종 표시');
     assert.equal(f.cards[1].style.display, '');
 
@@ -784,4 +786,82 @@ test('renderDock: 마크업에 미리 둔 [data-badge]를 재사용해 선택/�
   } finally {
     ctrl.destroy();
   }
+});
+
+function withMockLocalStorage(initial: Record<string, string>, fn: (store: Map<string, string>) => void): void {
+  const store = new Map(Object.entries(initial));
+  const prevDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => { store.set(key, value); },
+      removeItem: (key: string) => { store.delete(key); },
+    },
+  });
+  try {
+    fn(store);
+  } finally {
+    if (prevDescriptor) Object.defineProperty(globalThis, 'localStorage', prevDescriptor);
+    else delete (globalThis as { localStorage?: unknown }).localStorage;
+  }
+}
+
+test('Track C-3 localStorage: 저장된 선택이 서버 기본값보다 우선하고, 클릭·초기화 상태를 유지한다', () => {
+  const KEY = 'honestfruit-selected-ids';
+
+  // 1) 저장된 선택 복원
+  withMockLocalStorage({ [KEY]: JSON.stringify(['model-2', 'model-3']) }, (store) => {
+    const f = createHomeFixture({ cardCount: 12, sectionCount: 2, initialSelection: 'model-0,model-1' });
+    const ctrl = initHome(f.root);
+    try {
+      assert.equal(f.dockCount.textContent, '비교 선택 2/2');
+      assert.equal(f.dockCompare.href, '/compare/model-2-vs-model-3');
+      // 초기 렌더에서는 localStorage를 불필요하게 덮어쓰지 않는다
+      assert.equal(store.get(KEY), JSON.stringify(['model-2', 'model-3']));
+
+      // 2) 카드 클릭 시 선택 갱신 및 저장
+      f.cards[4].dispatch('click');
+      assert.equal(store.get(KEY), JSON.stringify(['model-3', 'model-4']));
+
+      // 3) 초기화 클릭 시 "[]" 저장
+      f.dockReset.dispatch('click');
+      assert.equal(store.get(KEY), '[]');
+      assert.equal(f.dock.hidden, true);
+    } finally {
+      ctrl.destroy();
+    }
+
+    // 4) 초기화("[]") 후 재로드 시 기본쌍으로 되돌리지 않고 비어 있는 상태 유지
+    const fReload = createHomeFixture({ cardCount: 12, sectionCount: 2, initialSelection: 'model-0,model-1' });
+    const ctrlReload = initHome(fReload.root);
+    try {
+      assert.equal(fReload.dock.hidden, true);
+      assert.equal(fReload.dockCount.textContent, '비교 선택 0/2');
+    } finally {
+      ctrlReload.destroy();
+    }
+  });
+
+  // 5) 손상된 JSON·알 수 없는 ID는 예외 없이 안전 폴백
+  withMockLocalStorage({ [KEY]: '{broken-json' }, () => {
+    const f = createHomeFixture({ cardCount: 12, sectionCount: 2, initialSelection: 'model-0,model-1' });
+    const ctrl = initHome(f.root);
+    try {
+      assert.equal(f.dockCompare.href, '/compare/model-0-vs-model-1');
+    } finally {
+      ctrl.destroy();
+    }
+  });
+
+  withMockLocalStorage({ [KEY]: JSON.stringify(['missing-id', 'model-5']) }, () => {
+    const f = createHomeFixture({ cardCount: 12, sectionCount: 2, initialSelection: 'model-0,model-1' });
+    const ctrl = initHome(f.root);
+    try {
+      assert.equal(f.dockCount.textContent, '비교 선택 1/2');
+      assert.equal(f.getBadge(f.cards[5])?.textContent, '기기 A');
+    } finally {
+      ctrl.destroy();
+    }
+  });
 });

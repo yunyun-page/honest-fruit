@@ -42,7 +42,7 @@ export function priceTypeLabel(price: PriceEntry): string {
   return '교육가';
 }
 
-export function moneySymbol(currency: string): string {
+function moneySymbol(currency: string): string {
   return currency === 'USD' ? 'US$' : '₩';
 }
 
@@ -92,7 +92,6 @@ export function priceCompareIssue(a: Device, b: Device): string | null {
   const priceA = pickPrice(a);
   const priceB = pickPrice(b);
   if (!priceA || !priceB) return '한쪽 또는 양쪽의 USD 공식 가격 출처가 없어 비교하지 않습니다.';
-  if (priceA.currency !== priceB.currency) return '통화가 달러와 원화로 섞여 있어 환율 없이 비교하지 않습니다.';
   if (priceA.region !== priceB.region || priceA.price_type !== priceB.price_type) {
     return `가격 기준이 서로 달라 비교하지 않습니다. (${priceA.region} ${priceTypeLabel(priceA)} / ${priceB.region} ${priceTypeLabel(priceB)})`;
   }
@@ -103,7 +102,7 @@ function canComparePrices(a: PriceEntry | undefined, b: PriceEntry | undefined):
   return !!a && !!b && a.currency === b.currency && a.region === b.region && a.price_type === b.price_type;
 }
 
-export function formatValue(row: ShareRow, value: number | null): string {
+function formatValue(row: ShareRow, value: number | null): string {
   if (value == null) return UNMEASURED_LABEL;
   if (row.format === 'storage') return formatStorage(value);
   if (row.format === 'price') return formatMoney(value, row.unit);
@@ -124,11 +123,10 @@ export function winnerOf(a: number | null, b: number | null, polarity: Polarity)
 export function advantageRatio(value: number | null, other: number | null, polarity: Polarity): number {
   if (value == null || value <= 0 || other == null) return 0;
   if (polarity === 'lower') {
-    const values = [value, other].filter((v): v is number => v != null && v > 0);
-    const best = Math.min(...values);
+    const best = other > 0 ? Math.min(value, other) : value;
     return best / value;
   }
-  return value / Math.max(value, other ?? 0, 1);
+  return value / Math.max(value, other, 1);
 }
 
 function relativeText(loser: number, winner: number): string {

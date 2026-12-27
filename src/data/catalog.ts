@@ -8,8 +8,6 @@ import { siliconModels } from './groups/silicon';
 import { tvModels } from './groups/tv';
 import { visionModels } from './groups/vision';
 
-export { catalogSource } from './catalog-helpers';
-
 /** 신규 라인업(기존 Mac·iPhone·iPad·Watch 외) 공통 스펙 데이터. 원본 순서를 유지한다. */
 export const catalogModels: Device[] = [
   ...airpodsModels,

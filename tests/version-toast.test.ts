@@ -7,6 +7,8 @@ import {
   type VersionToastWindow,
 } from '../src/scripts/version-toast';
 
+const COOLDOWN_MS = 30 * 60_000;
+
 interface FakeElement {
   tagName: string;
   className: string;
@@ -29,7 +31,7 @@ const createFakeElement = (tagName: string): FakeElement => {
   const classes = new Set<string>();
   const attributes: Record<string, string> = {};
   const listeners: Record<string, (() => void)[]> = {};
-  const el: FakeElement = {
+  return {
     tagName,
     className: '',
     textContent: '',
@@ -63,14 +65,22 @@ const createFakeElement = (tagName: string): FakeElement => {
       },
     },
   };
-  return el;
+};
+
+const createFakeStorage = () => {
+  const store = new Map<string, string>();
+  return {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      store.set(key, value);
+    },
+  };
 };
 
 interface Harness {
   doc: VersionToastDocument;
   win: VersionToastWindow;
   appended: FakeElement[];
-  intervals: Map<number, { cb: () => void; ms: number }>;
   timeouts: { cb: () => void; ms: number }[];
   idleCallbacks: (() => void)[];
   reloaded: () => number;
@@ -85,12 +95,12 @@ const createHarness = (opts: {
   visibilityState?: DocumentVisibilityState;
   withIdleCallback?: boolean;
   startTime?: number;
+  nowFn?: () => number;
 } = {}): Harness => {
   let currentTime = opts.startTime ?? 10_000;
   let visibilityState: DocumentVisibilityState = opts.visibilityState ?? 'visible';
   const visibilityListeners = new Set<() => void>();
   const appended: FakeElement[] = [];
-  const intervals = new Map<number, { cb: () => void; ms: number }>();
   const timeouts: { cb: () => void; ms: number }[] = [];
   const idleCallbacks: (() => void)[] = [];
   let nextTimerId = 1;
@@ -131,14 +141,6 @@ const createHarness = (opts: {
         reloadCount += 1;
       },
     },
-    setInterval(cb, ms) {
-      const id = nextTimerId++;
-      intervals.set(id, { cb, ms });
-      return id;
-    },
-    clearInterval(id) {
-      intervals.delete(id);
-    },
     setTimeout(cb, ms) {
       timeouts.push({ cb, ms });
       return nextTimerId++;
@@ -161,7 +163,6 @@ const createHarness = (opts: {
     doc,
     win,
     appended,
-    intervals,
     timeouts,
     idleCallbacks,
     reloaded: () => reloadCount,
@@ -174,11 +175,11 @@ const createHarness = (opts: {
     advanceTime(ms) {
       currentTime += ms;
     },
-    now: () => currentTime,
+    now: opts.nowFn ?? (() => currentTime),
   };
 };
 
-test('HTML에 data-build-version이 있으면 초기 로드 시 /version.json을 요청하지 않는다', () => {
+test('HTML에 data-build-version이 있으면 초기 로드 시 /version.json을 요청하지 않고 주기 폴링 타이머도 만들지 않는다', () => {
   const harness = createHarness({ buildVersion: 'abc12345' });
   let fetchCount = 0;
   const fetchFn: VersionFetch = async () => {
@@ -190,27 +191,25 @@ test('HTML에 data-build-version이 있으면 초기 로드 시 /version.json을
     doc: harness.doc,
     win: harness.win,
     fetchFn,
+    storage: createFakeStorage(),
     now: harness.now,
   });
 
   assert.equal(fetchCount, 0);
   assert.equal(harness.idleCallbacks.length, 0);
   assert.equal(harness.timeouts.length, 0);
-  assert.equal(harness.intervals.size, 1);
-  const interval = [...harness.intervals.values()][0];
-  assert.equal(interval.ms, 60_000);
+  assert.equal('setInterval' in harness.win, false);
   controller.destroy();
 });
 
 test('data-build-version이 비어 있거나 없으면 requestIdleCallback 또는 setTimeout으로 초기 확인을 지연 예약한다', async () => {
-  // 1) requestIdleCallback 사용 가능할 때
   const h1 = createHarness({ buildVersion: null, withIdleCallback: true });
   const calls1: { url: string; cache?: RequestCache }[] = [];
   const fetch1: VersionFetch = async (url, init) => {
     calls1.push({ url, cache: init?.cache });
     return { ok: true, json: async () => ({ version: 'v1' }) };
   };
-  const c1 = initVersionToast({ doc: h1.doc, win: h1.win, fetchFn: fetch1, now: h1.now });
+  const c1 = initVersionToast({ doc: h1.doc, win: h1.win, fetchFn: fetch1, storage: createFakeStorage(), now: h1.now });
   assert.equal(calls1.length, 0);
   assert.equal(h1.idleCallbacks.length, 1);
   h1.idleCallbacks[0]();
@@ -220,14 +219,13 @@ test('data-build-version이 비어 있거나 없으면 requestIdleCallback 또�
   assert.equal(calls1[0].cache, 'no-cache');
   c1.destroy();
 
-  // 2) requestIdleCallback 없고 빈 문자열 속성일 때 setTimeout 폴백
   const h2 = createHarness({ buildVersion: '   ', withIdleCallback: false });
   let calls2 = 0;
   const fetch2: VersionFetch = async () => {
     calls2 += 1;
     return { ok: true, json: async () => ({ version: 'v1' }) };
   };
-  const c2 = initVersionToast({ doc: h2.doc, win: h2.win, fetchFn: fetch2, now: h2.now });
+  const c2 = initVersionToast({ doc: h2.doc, win: h2.win, fetchFn: fetch2, storage: createFakeStorage(), now: h2.now });
   assert.equal(calls2, 0);
   assert.equal(h2.timeouts.length, 1);
   h2.timeouts[0].cb();
@@ -236,7 +234,7 @@ test('data-build-version이 비어 있거나 없으면 requestIdleCallback 또�
   c2.destroy();
 });
 
-test('visibilitychange가 60초 쿨다운 내에 반복돼도 중복 요청하지 않고, 60초 후에만 요청한다', async () => {
+test('visibilitychange가 30분 쿨다운 내에 반복돼도 중복 요청하지 않고, 30분 후에만 요청한다', async () => {
   const harness = createHarness({ buildVersion: 'abc12345' });
   const calls: { url: string; cache?: RequestCache }[] = [];
   const fetchFn: VersionFetch = async (url, init) => {
@@ -248,26 +246,23 @@ test('visibilitychange가 60초 쿨다운 내에 반복돼도 중복 요청하�
     doc: harness.doc,
     win: harness.win,
     fetchFn,
+    storage: createFakeStorage(),
     now: harness.now,
   });
 
-  // 5초 동안 5회 탭 전환 시뮬레이션 -> 0 요청
+  // 29분간 여러 번 탭 전환 -> 0 요청
   for (let i = 0; i < 5; i += 1) {
-    harness.advanceTime(500);
+    harness.advanceTime(60_000);
     harness.setVisibility('hidden');
     harness.fireVisibilityChange();
-    assert.equal(harness.intervals.size, 0);
-
-    harness.advanceTime(500);
     harness.setVisibility('visible');
     harness.fireVisibilityChange();
-    assert.equal(harness.intervals.size, 1);
   }
   await Promise.resolve();
   assert.equal(calls.length, 0);
 
-  // 60초 경과 후 탭 복귀 -> 1회 요청 (cache: 'no-cache')
-  harness.advanceTime(60_000);
+  // 30분 경과 후 탭 복귀 -> 1회 요청
+  harness.advanceTime(COOLDOWN_MS);
   harness.setVisibility('hidden');
   harness.fireVisibilityChange();
   harness.setVisibility('visible');
@@ -277,7 +272,7 @@ test('visibilitychange가 60초 쿨다운 내에 반복돼도 중복 요청하�
   assert.equal(calls[0].cache, 'no-cache');
 
   // 직후 다시 탭 복귀 -> 쿨다운으로 스킵
-  harness.advanceTime(1_000);
+  harness.advanceTime(60_000);
   harness.setVisibility('hidden');
   harness.fireVisibilityChange();
   harness.setVisibility('visible');
@@ -286,6 +281,44 @@ test('visibilitychange가 60초 쿨다운 내에 반복돼도 중복 요청하�
   assert.equal(calls.length, 1);
 
   controller.destroy();
+});
+
+test('공유 localStorage 타임스탬프로 다른 탭의 최근 확인 이후 30분 내에는 중복 요청하지 않는다', async () => {
+  let currentTime = 1_000_000;
+  const nowFn = () => currentTime;
+  const sharedStorage = createFakeStorage();
+
+  const tab1 = createHarness({ buildVersion: 'abc12345', nowFn });
+  const tab2 = createHarness({ buildVersion: 'abc12345', nowFn });
+
+  let fetchCount = 0;
+  const fetchFn: VersionFetch = async () => {
+    fetchCount += 1;
+    return { ok: true, json: async () => ({ version: 'abc12345' }) };
+  };
+
+  const c1 = initVersionToast({ doc: tab1.doc, win: tab1.win, fetchFn, storage: sharedStorage, now: nowFn });
+  const c2 = initVersionToast({ doc: tab2.doc, win: tab2.win, fetchFn, storage: sharedStorage, now: nowFn });
+
+  // 30분 경과 후 탭 1 확인 성공 -> 타임스탬프 공유
+  currentTime += COOLDOWN_MS;
+  await c1.checkVersion(true);
+  assert.equal(fetchCount, 1);
+
+  // 탭 2가 5분 뒤 복귀 -> 공유 타임스탬프로 스킵
+  currentTime += 5 * 60_000;
+  tab2.setVisibility('visible');
+  tab2.fireVisibilityChange();
+  await Promise.resolve();
+  assert.equal(fetchCount, 1);
+
+  // 마지막 확인에서 30분 경과 -> 탭 2가 1회 확인
+  currentTime += COOLDOWN_MS;
+  await c2.checkVersion(true);
+  assert.equal(fetchCount, 2);
+
+  c1.destroy();
+  c2.destroy();
 });
 
 test('요청이 진행 중일 때(inFlight) 중복 호출을 건너뛴다', async () => {
@@ -303,10 +336,11 @@ test('요청이 진행 중일 때(inFlight) 중복 호출을 건너뛴다', asyn
     doc: harness.doc,
     win: harness.win,
     fetchFn,
+    storage: createFakeStorage(),
     now: harness.now,
   });
 
-  harness.advanceTime(60_000);
+  harness.advanceTime(COOLDOWN_MS);
   const p1 = controller.checkVersion(true);
   const p2 = controller.checkVersion(false);
   assert.equal(fetchCount, 1);
@@ -314,8 +348,7 @@ test('요청이 진행 중일 때(inFlight) 중복 호출을 건너뛴다', asyn
   resolveFetch();
   await Promise.all([p1, p2]);
 
-  // 완료 후 60초 뒤에는 다시 요청 가능
-  harness.advanceTime(60_000);
+  harness.advanceTime(COOLDOWN_MS);
   const p3 = controller.checkVersion(true);
   assert.equal(fetchCount, 2);
   resolveFetch();
@@ -337,20 +370,18 @@ test('오프라인/네트워크 실패 시 inFlight를 해제하고 lastCheckedA
     doc: harness.doc,
     win: harness.win,
     fetchFn,
+    storage: createFakeStorage(),
     now: harness.now,
   });
 
-  // 60초 후 첫 요청 실패
-  harness.advanceTime(60_000);
+  harness.advanceTime(COOLDOWN_MS);
   await controller.checkVersion(true);
   assert.equal(attempt, 1);
 
-  // lastCheckedAt이 갱신되지 않았으므로 바로 재시도 가능
   harness.advanceTime(1_000);
   await controller.checkVersion(true);
   assert.equal(attempt, 2);
 
-  // 성공 후에는 lastCheckedAt이 갱신되어 쿨다운 적용
   harness.advanceTime(1_000);
   await controller.checkVersion(true);
   assert.equal(attempt, 2);
@@ -358,7 +389,7 @@ test('오프라인/네트워크 실패 시 inFlight를 해제하고 lastCheckedA
   controller.destroy();
 });
 
-test('버전이 바뀌면 업데이트 토스트를 띄우고 폴링을 중단하며 이후 확인을 건너뛴다', async () => {
+test('버전이 바뀌면 업데이트 토스트를 띄우고 이후 탭 복귀·확인을 건너뛴다', async () => {
   const harness = createHarness({ buildVersion: 'old-hash' });
   let fetchCount = 0;
   const fetchFn: VersionFetch = async () => {
@@ -370,20 +401,16 @@ test('버전이 바뀌면 업데이트 토스트를 띄우고 폴링을 중단�
     doc: harness.doc,
     win: harness.win,
     fetchFn,
+    storage: createFakeStorage(),
     now: harness.now,
   });
 
-  assert.equal(harness.intervals.size, 1);
-  // 60초 주기 타이머 실행
-  const intervalCb = [...harness.intervals.values()][0].cb;
-  harness.advanceTime(60_000);
-  intervalCb();
-  // microtask flush
+  harness.advanceTime(COOLDOWN_MS);
+  harness.fireVisibilityChange();
   await new Promise((resolve) => setTimeout(resolve, 0));
 
   assert.equal(fetchCount, 1);
   assert.equal(harness.appended.length, 1);
-  assert.equal(harness.intervals.size, 0);
 
   const toast = harness.appended[0];
   assert.equal(toast.className, 'update-toast');
@@ -392,17 +419,14 @@ test('버전이 바뀌면 업데이트 토스트를 띄우고 폴링을 중단�
   assert.equal(toast.children[0].textContent, '새로운 데이터가 배포되었습니다.');
   assert.equal(toast.children[1].textContent, '새로고침');
 
-  // 새로고침 버튼 동작 확인
   toast.children[1].listeners.click[0]();
   assert.equal(harness.reloaded(), 1);
 
-  // 알림 이후 추가 체크 및 탭 복귀는 폴링/요청을 재개하지 않음
-  harness.advanceTime(120_000);
+  harness.advanceTime(COOLDOWN_MS * 2);
   await controller.checkVersion(false);
   harness.setVisibility('visible');
   harness.fireVisibilityChange();
   assert.equal(fetchCount, 1);
-  assert.equal(harness.intervals.size, 0);
 
   controller.destroy();
 });

@@ -1,11 +1,5 @@
-import type { ComparisonGroup, Device, SummaryItem } from '../schemas/device-types';
-
-function attachSummaries(rawModels: Device[], groupSummaries?: Record<string, SummaryItem[]>): Device[] {
-  return rawModels.map((model) => ({
-    ...model,
-    summary: groupSummaries?.[model.id] ?? (('facts' in model) ? (model as { facts?: SummaryItem[] }).facts ?? [] : []),
-  }));
-}
+import type { ComparisonGroup, Device } from '../schemas/device-types';
+import { attachSummaries } from './summary-helpers';
 
 async function fetchGroupModels(group: ComparisonGroup): Promise<Device[]> {
   switch (group) {

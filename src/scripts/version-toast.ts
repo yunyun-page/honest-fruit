@@ -1,11 +1,12 @@
 /**
- * 배포 버전 폴링. /version.json은 빌드 시 생성되는 정적 파일이라
+ * 배포 버전 확인. /version.json은 빌드 시 생성되는 정적 파일이라
  * 초기 버전은 서버가 HTML data-build-version 속성에 심어 내려주고,
- * 탭을 보고 있을 때만 주기 확인하며 숨겨지면 폴링을 멈춘다.
+ * 무한 주기 폴링 대신 탭 복귀(visibilitychange) 시 30분 쿨다운과 탭 간
+ * localStorage 타임스탬프 공유로 불필요한 재검증 요청을 최소화한다.
  */
 const DEFAULT_VERSION_URL = '/version.json';
-const DEFAULT_POLL_INTERVAL_MS = 60_000;
-const DEFAULT_COOLDOWN_MS = 60_000;
+const DEFAULT_COOLDOWN_MS = 30 * 60_000;
+const STORAGE_KEY = 'honestfruit-version-checked-at';
 
 export interface VersionToastDocument {
   visibilityState: DocumentVisibilityState;
@@ -18,11 +19,10 @@ export interface VersionToastDocument {
 
 export interface VersionToastWindow {
   location: { reload: () => void };
-  setInterval: (handler: () => void, timeout: number) => number;
-  clearInterval: (id: number) => void;
   setTimeout: (handler: () => void, timeout: number) => number;
   requestAnimationFrame: (callback: FrameRequestCallback) => number;
   requestIdleCallback?: (callback: () => void) => number;
+  localStorage?: Pick<Storage, 'getItem' | 'setItem'>;
 }
 
 export type VersionFetch = (
@@ -32,48 +32,64 @@ export type VersionFetch = (
 
 export interface VersionToastOptions {
   versionUrl?: string;
-  pollIntervalMs?: number;
   cooldownMs?: number;
   doc?: VersionToastDocument;
   win?: VersionToastWindow;
   fetchFn?: VersionFetch;
+  storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   now?: () => number;
 }
 
 export interface VersionToastController {
   checkVersion: (respectCooldown?: boolean) => Promise<void>;
-  startPolling: () => void;
-  stopPolling: () => void;
   destroy: () => void;
 }
 
 export const initVersionToast = (options: VersionToastOptions = {}): VersionToastController => {
   const versionUrl = options.versionUrl ?? DEFAULT_VERSION_URL;
-  const pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
   const cooldownMs = options.cooldownMs ?? DEFAULT_COOLDOWN_MS;
   const doc: VersionToastDocument = options.doc ?? document;
   const win: VersionToastWindow = options.win ?? window;
   const fetchFn: VersionFetch = options.fetchFn ?? ((input, init) => fetch(input, init));
   const now = options.now ?? (() => Date.now());
+  const storage = options.storage !== undefined ? options.storage : (() => {
+    try {
+      return win.localStorage ?? null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const readSharedCheckedAt = (): number | null => {
+    if (!storage) return null;
+    try {
+      const raw = storage.getItem(STORAGE_KEY);
+      if (raw === null) return null;
+      const parsed = Number(raw);
+      return Number.isFinite(parsed) ? parsed : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const writeSharedCheckedAt = (ts: number): void => {
+    if (!storage) return;
+    try {
+      storage.setItem(STORAGE_KEY, String(ts));
+    } catch {
+      // ignore storage quota/privacy errors
+    }
+  };
 
   const seeded = doc.querySelector('main[data-build-version]')?.getAttribute('data-build-version')?.trim() || null;
   let buildVersion: string | null = seeded;
   let lastCheckedAt: number | null = seeded !== null ? now() : null;
   let inFlight = false;
   let notified = false;
-  let timer: number | undefined;
-
-  const stopPolling = () => {
-    if (timer !== undefined) {
-      win.clearInterval(timer);
-      timer = undefined;
-    }
-  };
 
   const showUpdateToast = () => {
     if (notified) return;
     notified = true;
-    stopPolling();
     const toast = doc.createElement('div');
     toast.className = 'update-toast';
     toast.setAttribute('role', 'status');
@@ -96,8 +112,11 @@ export const initVersionToast = (options: VersionToastOptions = {}): VersionToas
 
   const checkVersion = (respectCooldown = true): Promise<void> => {
     if (notified || inFlight) return Promise.resolve();
-    if (respectCooldown && lastCheckedAt !== null && now() - lastCheckedAt < cooldownMs) {
-      return Promise.resolve();
+    if (respectCooldown) {
+      const latest = Math.max(lastCheckedAt ?? -Infinity, readSharedCheckedAt() ?? -Infinity);
+      if (Number.isFinite(latest) && now() - latest < cooldownMs) {
+        return Promise.resolve();
+      }
     }
     inFlight = true;
     return fetchFn(versionUrl, { cache: 'no-cache' })
@@ -107,7 +126,9 @@ export const initVersionToast = (options: VersionToastOptions = {}): VersionToas
       })
       .then((data) => {
         if (typeof data?.version !== 'string') return;
-        lastCheckedAt = now();
+        const checkedAt = now();
+        lastCheckedAt = checkedAt;
+        writeSharedCheckedAt(checkedAt);
         if (buildVersion == null) buildVersion = data.version;
         else if (data.version !== buildVersion) showUpdateToast();
       })
@@ -117,17 +138,9 @@ export const initVersionToast = (options: VersionToastOptions = {}): VersionToas
       });
   };
 
-  const startPolling = () => {
-    if (notified) return;
-    if (timer === undefined) timer = win.setInterval(() => { void checkVersion(false); }, pollIntervalMs);
-  };
-
   const handleVisibilityChange = () => {
     if (doc.visibilityState === 'visible') {
       void checkVersion(true);
-      startPolling();
-    } else {
-      stopPolling();
     }
   };
 
@@ -139,15 +152,13 @@ export const initVersionToast = (options: VersionToastOptions = {}): VersionToas
     }
   }
 
-  if (doc.visibilityState === 'visible') startPolling();
   doc.addEventListener('visibilitychange', handleVisibilityChange);
 
   const destroy = () => {
-    stopPolling();
     doc.removeEventListener('visibilitychange', handleVisibilityChange);
   };
 
-  return { checkVersion, startPolling, stopPolling, destroy };
+  return { checkVersion, destroy };
 };
 
 if (typeof document !== 'undefined' && typeof window !== 'undefined') {

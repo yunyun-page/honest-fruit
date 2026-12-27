@@ -80,8 +80,8 @@ export const macbookModels: Device[] = [
     },
     pricing: { prices: [usLaunch(599, 'https://www.apple.com/newsroom/2026/03/say-hello-to-macbook-neo/')] },
     red_flags: [
-      { code: 'FANLESS_THROTTLING', severity: 'medium', label: '팬리스 냉각', detail: '팬이 없는 수동 냉각 설계입니다. 장시간 부하에서의 성능 유지율은 아직 독립 실측으로 확인되지 않았습니다.', source_url: URL.macbookNeoSpecs },
-      { code: '60HZ_DISPLAY', severity: 'medium', label: '60Hz 고정 패널', detail: '패널 주사율이 60Hz로 고정되어 있으며 ProMotion 120Hz는 지원하지 않습니다.', source_url: URL.macbookNeoSpecs },
+      fanlessFlag(URL.macbookNeoSpecs),
+      sixtyHzFlag(URL.macbookNeoSpecs),
     ],
     marketing_debunks: [],
   },
@@ -1917,7 +1917,7 @@ export const macbookModels: Device[] = [
     battery: laptopBattery(100, 140, true, URL.mbp16M5),
     pricing: { prices: [usLaunch(3899, URL.newsMbpM5Pro)] },
     red_flags: [
-      { code: 'BINNED_CHIP', severity: 'medium', label: '컷칩(빈닝) 구성', detail: '기본 32코어 GPU 구성은 상위 40코어 GPU 구성으로 업그레이드할 수 있는 컷칩입니다.', source_url: URL.mbp16M5 },
+      binnedFlag('기본 32코어 GPU 구성은 상위 40코어 GPU 구성으로 업그레이드할 수 있는 컷칩입니다.', URL.mbp16M5),
     ],
     marketing_debunks: [],
   },
@@ -2009,7 +2009,7 @@ export const macbookModels: Device[] = [
     battery: laptopBattery(100, 140, true, URL.mbp16M4),
     pricing: { prices: [usLaunch(3499, URL.newsMbpM4, '인용 페이지에 이 구성의 출시가가 명시되어 있지 않습니다.')] },
     red_flags: [
-      { code: 'BINNED_CHIP', severity: 'medium', label: '컷칩(빈닝) 구성', detail: '기본 14코어 CPU/32코어 GPU 구성은 상위 16코어 CPU/40코어 GPU 구성으로 업그레이드할 수 있는 컷칩입니다.', source_url: URL.mbp16M4 },
+      binnedFlag('기본 14코어 CPU/32코어 GPU 구성은 상위 16코어 CPU/40코어 GPU 구성으로 업그레이드할 수 있는 컷칩입니다.', URL.mbp16M4),
     ],
     marketing_debunks: [],
   },

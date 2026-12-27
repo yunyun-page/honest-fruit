@@ -30,20 +30,6 @@
 .log-card-label { color: var(--color-ink-muted); font-size: var(--text-xs); }
 .log-card-value { color: var(--color-accent-text); font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 600; }
 
-/* 인라인 출처 링크는 시각 크기·줄간격을 유지한 채 히트 영역만 24×24px 이상으로 넓힌다. */
-@media screen {
-  .log-card-source { position: relative; }
-  .log-card-source::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(100%, 24px);
-    height: max(100%, 24px);
-    transform: translate(-50%, -50%);
-  }
-}
-
 /* ── 모바일 ────────────────────────────────────────────────────────────── */
 @media (max-width: 700px) {
   .method-main { gap: var(--space-6); padding-top: var(--space-6); padding-bottom: var(--space-6); }

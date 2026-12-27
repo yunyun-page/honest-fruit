@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { BUILD_VERSION } from '../lib/version';
+import { BUILD_VERSION } from '../data/compare-routing-index';
 
 /**
  * 배포 빌드 식별용 경량 엔드포인트.

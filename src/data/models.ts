@@ -1,4 +1,4 @@
-import { isMacDevice, type ComparisonGroup, type Device, type SummaryItem } from '../schemas/device-types';
+import { isMacDevice, type ComparisonGroup, type Device } from '../schemas/device-types';
 import { catalogModels } from './catalog';
 import { imacModels } from './groups/imac';
 import { ipadModels } from './groups/ipad';
@@ -9,41 +9,26 @@ import { macStudioModels } from './groups/mac-studio';
 import { macbookModels } from './groups/macbook';
 import { watchModels } from './groups/watch';
 import { summaries } from './summaries';
+import { attachSummaries } from './summary-helpers';
 
 /**
  * 전체 모델 데이터셋 조립 + 조회(기본쌍) 로직.
  * 원본 데이터는 groups/(Mac·iPhone·iPad·Watch)와 catalog.ts(나머지 그룹),
  * 생성 헬퍼는 model-helpers.ts에 있다.
- * 아래 조립 순서는 분리 전 sourceModels 배열 순서를 그대로 유지한다(세대 코호트별 배치).
  */
 const sourceModels: Device[] = [
-  ...macbookModels.slice(0, 12),
-  ...macMiniModels.slice(0, 4),
+  ...macbookModels,
+  ...macMiniModels,
   ...macProModels,
-  ...macStudioModels.slice(0, 4),
-  ...imacModels.slice(0, 2),
+  ...macStudioModels,
+  ...imacModels,
   ...iphoneModels,
-  ...ipadModels.slice(0, 16),
-  ...watchModels.slice(0, 6),
-  ...macbookModels.slice(12, 14),
-  ...macMiniModels.slice(4, 5),
-  ...imacModels.slice(2, 3),
-  ...macStudioModels.slice(4, 6),
-  ...macbookModels.slice(14, 25),
-  ...macMiniModels.slice(5, 7),
-  ...macStudioModels.slice(6, 8),
-  ...macbookModels.slice(25, 34),
-  ...imacModels.slice(3, 4),
-  ...macbookModels.slice(34, 36),
-  ...ipadModels.slice(16, 22),
-  ...watchModels.slice(6, 11),
+  ...ipadModels,
+  ...watchModels,
   ...catalogModels,
 ];
 
-export const models: Device[] = sourceModels.map((model) => ({
-  ...model,
-  summary: summaries[model.id] ?? (('facts' in model) ? (model as { facts?: SummaryItem[] }).facts ?? [] : []),
-}));
+export const models: Device[] = attachSummaries(sourceModels, summaries);
 export const modelsById = new Map(models.map((model) => [model.id, model]));
 export const modelsByGroup = new Map<ComparisonGroup, Device[]>();
 for (const model of models) {
@@ -55,7 +40,7 @@ for (const model of models) {
   list.push(model);
 }
 
-export { COMPARISON_GROUPS, GROUP_LABEL, SUB_LINEUP_LABEL, subLineupLabel } from './group-meta';
+export { COMPARISON_GROUPS, GROUP_LABEL, subLineupLabel } from './group-meta';
 
 export function modelsInGroup(group: ComparisonGroup): Device[] {
   return modelsByGroup.get(group) ?? [];

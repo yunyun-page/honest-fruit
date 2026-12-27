@@ -68,7 +68,7 @@ export function buildWorkloadNotes(a: WorkloadFacts, b: WorkloadFacts): string[]
     const winner = a.bandwidth > b.bandwidth ? a : b;
     const loser = winner === a ? b : a;
     // 대역폭 승자가 RAM도 같거나 클 때만 함께 언급한다. 반대면 오해를 만든다.
-    const ramNote = winner.maxRam != null && loser.maxRam != null && winner.maxRam >= loser.maxRam && winner.maxRam !== loser.maxRam
+    const ramNote = winner.maxRam != null && loser.maxRam != null && winner.maxRam > loser.maxRam
       ? `, 최대 RAM ${winner.maxRam} GB`
       : '';
     notes.push(`로컬 LLM·대용량 모델: ${winner.name} 유리 (메모리 대역폭 ${winner.bandwidth} GB/s${ramNote})`);

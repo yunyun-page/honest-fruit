@@ -16,7 +16,7 @@
     "generate:compare-index": "tsx scripts/generate-compare-index.ts",
     "generate:og": "tsx scripts/generate-og.ts",
     "generate:icons": "tsx scripts/generate-icons.ts",
-    "fetch:images": "node scripts/fetch-images.mjs",
+    "fetch:images": "tsx scripts/fetch-images.ts",
     "update:identifiers": "tsx scripts/update-identifier-snapshot.ts",
     "preview": "astro preview",
     "astro": "astro",
@@ -25,16 +25,16 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
-    "astro": "^7.4.14",
-    "wrangler": "^4.171.1",
-    "zod": "^4.6.7"
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.1",
+    "zod": "^4.6.7"
   },
   "overrides": {
     "domutils": "^4.1.2"

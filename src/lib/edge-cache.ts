@@ -20,25 +20,11 @@ export function compareCacheTags(buildVersion: string): string[] {
 
 /**
  * 1:1 비교 페이지 캐시 가능 여부.
- * 정상 GET/HEAD 응답 중 쿼리 파라미터가 없는 요청만 캐시한다.
+ * compare/[pair].astro는 Astro.url.searchParams를 읽지 않으므로
+ * `?utm_*`, `?fbclid=*` 같은 추적 쿼리가 붙은 정상 GET/HEAD 요청도 캐시한다.
  * 404/3xx/5xx 응답은 페이지에서 `Astro.cache.set(false)`로 차단한다.
  */
-export function isCacheablePairRequest(url: URL, method: string): boolean {
+export function isCacheablePairRequest(_url: URL, method: string): boolean {
   const normalizedMethod = method.toUpperCase();
-  if (normalizedMethod !== 'GET' && normalizedMethod !== 'HEAD') return false;
-  return url.search === '';
-}
-
-/**
- * 다중 비교 페이지 캐시 가능 여부.
- * `ids` 단일 쿼리만 허용하며, ids 외 파라미터나 중복 ids 파라미터가 붙은
- * 이상 요청은 캐시하지 않는다.
- */
-export function isCacheableMultiRequest(url: URL, method: string): boolean {
-  const normalizedMethod = method.toUpperCase();
-  if (normalizedMethod !== 'GET' && normalizedMethod !== 'HEAD') return false;
-  const keys = [...new Set(url.searchParams.keys())];
-  if (keys.length !== 1 || keys[0] !== 'ids') return false;
-  const values = url.searchParams.getAll('ids');
-  return values.length === 1 && values[0].trim().length > 0;
+  return normalizedMethod === 'GET' || normalizedMethod === 'HEAD';
 }

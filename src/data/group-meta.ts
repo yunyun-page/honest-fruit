@@ -38,7 +38,7 @@ export const GROUP_LABEL: Record<ComparisonGroup, string> = {
   silicon: 'Silicon',
 };
 
-export const SUB_LINEUP_LABEL: Record<string, string> = {
+const SUB_LINEUP_LABEL: Record<string, string> = {
   pro: 'Pro',
   air: 'Air',
   neo: 'Neo',
@@ -62,7 +62,7 @@ export const SUB_LINEUP_LABEL: Record<string, string> = {
   m: 'Mac',
   a: 'Apple Silicon',
   s: 'Watch SiP',
-  // Display uses pro/studio; AirPods uses pro/base/max; Vision uses pro/air.
+  // Display uses pro/studio; AirPods uses pro/base/max; Vision uses pro.
 };
 
 /** 그룹별로 같은 sub_lineup 키가 다른 제품을 뜻할 때 표시명을 보정한다. */
@@ -70,11 +70,7 @@ export function subLineupLabel(group: ComparisonGroup, sub: string): string {
   if (group === 'mac-mini' && sub === 'mini') return 'Mac mini';
   if (group === 'mac-studio' && sub === 'studio') return 'Mac Studio';
   if (group === 'home' && sub === 'mini') return 'HomePod mini';
-  if (group === 'home' && sub === 'full') return 'HomePod';
   if (group === 'display' && sub === 'studio') return 'Studio Display';
   if (group === 'display' && sub === 'pro') return 'Pro Display';
-  if (group === 'accessories' && sub === 'keyboard') return '키보드';
-  if (group === 'accessories' && sub === 'trackpad') return '트랙패드';
-  if (group === 'accessories' && sub === 'mouse') return '마우스';
   return SUB_LINEUP_LABEL[sub] ?? sub;
 }

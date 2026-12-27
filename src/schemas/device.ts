@@ -7,10 +7,8 @@ export {
   RED_FLAG_CODES,
   isMacDevice,
   isCatalogDevice,
-  isMeasured,
   formatMetric,
 } from './device-types';
-export type { RedFlagCode } from './device-types';
 
 /**
  * HonestFruit 디바이스 스키마.
@@ -92,8 +90,6 @@ const PriceEntrySchema = z.object({
   as_of_date: z.iso.date(),
   base_price: z.number().positive(),
   source_url: z.url(),
-  /** 저장용량(GB). 미확인 가격 엔트리는 생략한다. */
-  capacity_gb: z.number().int().positive().optional(),
   cto_note: z.string().min(1).optional(),
   /** 출시 후 기본 구성·가격이 바뀐 경우. */
   price_note: z.string().min(1).optional(),
@@ -357,7 +353,7 @@ const DeviceBaseSchema = z.object({
   chip_generation: z.string().regex(/^(M\d+|A\d+|S\d+|H\d+|C\d+[A-Z]?|N\d+|U\d+|W\d+|UNKNOWN)$/, 'M/A/S/H/C/N/U/W + 숫자 또는 UNKNOWN 형식이어야 합니다.'),
   chip_tier: z.enum(['base', 'pro', 'max', 'ultra', 'se']),
   is_binned: z.boolean(),
-  /** YYYY-MM。発売日の 1 次確認ができない場合は 'unknown'（推測で埋めない）。 */
+  /** YYYY-MM. 출시일 1차 확인 불가 시 'unknown'(추정 금지). */
   release_date: z.union([YearMonthSchema, z.literal('unknown')]),
   discontinued_date: YearMonthSchema.nullable(),
   /** 같은 comparison_group 안의 직전 세대(N-1) 모델 id. */
@@ -461,7 +457,7 @@ export type Measurement = z.infer<typeof MeasurementSchema>;
 export type Device = z.infer<typeof DeviceSchema>;
 export type ComparisonGroup = Device['comparison_group'];
 
-/** Mac 계열 4개 그룹의 union. */
+/** Mac 계열 5개 그룹의 union. */
 export type MacDevice = Extract<
   Device,
   { comparison_group: 'macbook' | 'mac-mini' | 'mac-studio' | 'mac-pro' | 'imac' }

@@ -381,34 +381,31 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
     return card ? getOrCreateSelectableCard(card) : null;
   };
 
-  const STORAGE_KEY = 'honest-fruit:selected-ids';
+  const STORAGE_KEY = 'honestfruit-selected-ids';
 
-  function loadSelectedIds(): string[] {
+  function loadSelectedIds(): string[] | null {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return [];
+      if (raw === null) return null;
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        return parsed.filter((id): id is string => typeof id === 'string').slice(0, 2);
-      }
+      if (!Array.isArray(parsed)) return null;
+      return parsed.filter((id): id is string => typeof id === 'string').slice(0, 2);
     } catch {
-      // ignore storage errors
+      return null;
     }
-    return [];
   }
 
-  const serverSelection = (dock?.dataset.initialSelection ?? '')
-    .split(',')
-    .map((id) => id.trim())
-    .filter((id) => Boolean(findSelectableCardById(id)))
-    .slice(0, 2);
-  const storedSelection = loadSelectedIds()
-    .filter((id) => Boolean(findSelectableCardById(id)))
-    .slice(0, 2);
-  const selectedIds: string[] = serverSelection.length > 0 ? serverSelection : storedSelection;
+  const stored = loadSelectedIds();
+  const selectedIds: string[] = stored !== null
+    ? stored.filter((id) => Boolean(findSelectableCardById(id))).slice(0, 2)
+    : (dock?.dataset.initialSelection ?? '')
+        .split(',')
+        .map((id) => id.trim())
+        .filter((id) => Boolean(findSelectableCardById(id)))
+        .slice(0, 2);
   let previousSelectedIds: string[] = [];
 
-  const renderDock = () => {
+  const renderDock = (persist = true) => {
     const affectedIds = new Set<string>([...previousSelectedIds, ...selectedIds]);
     for (const id of affectedIds) {
       const entry = cardById.get(id);
@@ -481,10 +478,12 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
         dockCompare.setAttribute('aria-disabled', 'true');
       }
     }
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(selectedIds));
-    } catch {
-      // ignore storage errors
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(selectedIds));
+      } catch {
+        // ignore storage errors
+      }
     }
   };
 
@@ -503,22 +502,17 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
       if (selectedIds.length >= 2) selectedIds.shift();
       selectedIds.push(entry.id);
     }
-    renderDock();
+    renderDock(true);
   };
   groupsContainer.addEventListener('click', onCardClick);
 
   const onDockReset = () => {
     selectedIds.length = 0;
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore storage errors
-    }
-    renderDock();
+    renderDock(true);
   };
   dockReset?.addEventListener('click', onDockReset);
 
-  renderDock();
+  renderDock(false);
   if ((searchInput?.value ?? '').trim() !== '' || activeFilter !== 'all') {
     applySearch();
   }

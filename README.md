@@ -41,7 +41,7 @@ MacBook, Mac mini, Mac Studio, Mac Pro, iMac, iPhone, iPad, Watch, AirPods, Disp
 | `npm test` | 비교·판정 로직 단위 테스트(node:test) |
 | `npm run test:vitest` | 엔드포인트·SSR 렌더링 테스트(Vitest) |
 | `npm run generate:og` | 기본 비교쌍의 소셜 미리보기 PNG 생성(`npm run build` 전에 자동 실행, 오래된 PNG는 정리) |
-| `npm run fetch:images` | 빌드 후(`dist/client/models.json` 필요) 뉴스룸 대표 이미지로 `public/images`를 갱신. 기존 이미지를 덮어쓰므로 실행 전에 확인할 것 |
+| `npm run fetch:images` | `src/data/models.ts` 기준으로 누락된 뉴스룸 대표 이미지만 `public/images`에 WebP로 저장(`--force` 시 기존 덮어쓰기) |
 | `npm run build` | 배포용 빌드(`prebuild`에서 데이터 검증·OG 생성 자동 실행) |
 | `npm run deploy` | 인증된 Cloudflare 계정에 배포 |
 | `npm run generate-types` | Worker 타입 생성 |
@@ -53,8 +53,7 @@ honest-fruit/
 ├── public/         # 정적 에셋, _headers, theme-init.js
 ├── tests/          # tests/*.test.ts(node:test), tests/vitest/(Vitest), tests/helpers/
 ├── scripts/        # validate-data, generate-og, generate-compare-index 등 빌드/유지보수
-├── docs/           # 운영 런북(RUNBOOK.md), 검수·개선 계획 문서
-└── reports/        # 검수 스텝별 리포트
+└── docs/           # 운영 런북(RUNBOOK.md)
 ```
 
 ## 배포

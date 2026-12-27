@@ -3,13 +3,6 @@ import productImageIds from '../data/image-ids.json';
 import type { ComparisonGroup, Device } from '../schemas/device-types';
 import { shortName } from './format';
 
-export interface GroupTab {
-  group: ComparisonGroup;
-  label: string;
-  count: number;
-  href: string | null;
-}
-
 export interface PickerOption {
   id: string;
   name: string;

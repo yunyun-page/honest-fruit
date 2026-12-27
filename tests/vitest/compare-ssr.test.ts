@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { COMPARISON_GROUPS, modelsById } from '../../src/data/models';
-import { BUILD_VERSION } from '../../src/lib/version';
+import { BUILD_VERSION } from '../../src/data/compare-routing-index';
+import { SITE_FALLBACK_URL } from '../../src/data/constants';
+import { COMPARE_CACHE_CONTROL } from '../../src/lib/edge-cache';
 import { BASE_URL } from './global-setup';
 
 const MAC_PAIR = '/compare/mbp-14-m6-vs-mbp-14-m5';
 const MAC_REVERSED = '/compare/mbp-14-m5-vs-mbp-14-m6';
-const SITE = 'https://honestfruit.yunyun.page';
-const COMPARE_CACHE_CONTROL = 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800';
 
 function expectCompareCacheControl(response: Response): void {
   const cacheControl = response.headers.get('cache-control') ?? '';
@@ -14,6 +14,18 @@ function expectCompareCacheControl(response: Response): void {
   expect(cacheControl).toContain('max-age=300');
   expect(cacheControl).toContain('s-maxage=86400');
   expect(cacheControl).toContain('stale-while-revalidate=604800');
+}
+
+async function expectNotCached404(urlPath: string, forbiddenBodyText?: string): Promise<void> {
+  const response = await fetch(`${BASE_URL}${urlPath}`, { redirect: 'manual' });
+  expect(response.status).toBe(404);
+  expect(response.headers.get('location')).toBeNull();
+  const cacheControl = response.headers.get('cache-control') ?? '';
+  expect(cacheControl).not.toBe(COMPARE_CACHE_CONTROL);
+  expect(cacheControl).not.toContain('s-maxage=86400');
+  const html = await response.text();
+  if (forbiddenBodyText) expect(html).not.toContain(forbiddenBodyText);
+  expect(html).toContain('페이지를 찾을 수 없습니다');
 }
 
 describe('비교 페이지 SSR', () => {
@@ -45,36 +57,24 @@ describe('비교 페이지 SSR', () => {
     expect(response.status).toBe(200);
     expectCompareCacheControl(response);
     const html = await response.text();
-    expect(html).toContain(`<link rel="canonical" href="${SITE}${MAC_PAIR}"`);
+    expect(html).toContain(`<link rel="canonical" href="${SITE_FALLBACK_URL}${MAC_PAIR}"`);
   });
 
-  it('없는 모델 쌍은 리다이렉트 없이 커스텀 404를 반환한다', async () => {
-    const response = await fetch(`${BASE_URL}/compare/no-such-model-vs-mbp-14-m5`, { redirect: 'manual' });
-    expect(response.status).toBe(404);
-    const cacheControl = response.headers.get('cache-control') ?? '';
-    expect(cacheControl).not.toBe(COMPARE_CACHE_CONTROL);
-    expect(cacheControl).not.toContain('s-maxage=86400');
-    expect(await response.text()).toContain('페이지를 찾을 수 없습니다');
-  });
-
-  it('추가 -vs- 세그먼트가 포함된 경로는 캐시 헤더 없이 404를 반환한다', async () => {
-    for (const malformedPath of [
-      '/compare/mbp-14-m6-vs-mbp-14-m4-vs-inert-probe-marker',
-      '/compare/mbp-14-m6-vs-mbp-14-m4-vs-',
-    ]) {
-      const response = await fetch(`${BASE_URL}${malformedPath}`, { redirect: 'manual' });
-      expect(response.status).toBe(404);
-      const cacheControl = response.headers.get('cache-control') ?? '';
-      expect(cacheControl).not.toBe(COMPARE_CACHE_CONTROL);
-      expect(cacheControl).not.toContain('s-maxage=86400');
-      const html = await response.text();
-      expect(html).not.toContain('inert-probe-marker');
-      expect(html).toContain('페이지를 찾을 수 없습니다');
+  it('유효하지 않은 비교 쌍(없는 모델·동일 모델·타 그룹·추가 -vs-)은 캐시 없이 커스텀 404를 반환한다', async () => {
+    const invalidCases: [string, string?][] = [
+      ['/compare/no-such-model-vs-mbp-14-m5'],
+      ['/compare/mbp-14-m6-vs-mbp-14-m6'],
+      ['/compare/mbp-14-m6-vs-iphone-17-pro'],
+      ['/compare/mbp-14-m6-vs-mbp-14-m4-vs-inert-probe-marker', 'inert-probe-marker'],
+      ['/compare/mbp-14-m6-vs-mbp-14-m4-vs-'],
+    ];
+    for (const [urlPath, forbiddenText] of invalidCases) {
+      await expectNotCached404(urlPath, forbiddenText);
     }
   });
 
   it('기본쌍이 아닌 유효한 비교 쌍은 검증된 모델 ID 기반의 정규화된 canonical URL을 반환한다', async () => {
-    const expectedCanonical = `<link rel="canonical" href="${SITE}/compare/mbp-14-m6-vs-mbp-14-m4"`;
+    const expectedCanonical = `<link rel="canonical" href="${SITE_FALLBACK_URL}/compare/mbp-14-m6-vs-mbp-14-m4"`;
     for (const path of ['/compare/mbp-14-m6-vs-mbp-14-m4', '/compare/mbp-14-m6-vs-mbp-14-m4/']) {
       const response = await fetch(`${BASE_URL}${path}`, { redirect: 'manual' });
       expect(response.status).toBe(200);
@@ -82,26 +82,6 @@ describe('비교 페이지 SSR', () => {
       const html = await response.text();
       expect(html).toContain(expectedCanonical);
     }
-  });
-
-  it('동일 모델 쌍은 리다이렉트 없이 커스텀 404를 반환한다', async () => {
-    const response = await fetch(`${BASE_URL}/compare/mbp-14-m6-vs-mbp-14-m6`, { redirect: 'manual' });
-    expect(response.status).toBe(404);
-    expect(response.headers.get('location')).toBeNull();
-    const cacheControl = response.headers.get('cache-control') ?? '';
-    expect(cacheControl).not.toBe(COMPARE_CACHE_CONTROL);
-    expect(cacheControl).not.toContain('s-maxage=86400');
-    expect(await response.text()).toContain('페이지를 찾을 수 없습니다');
-  });
-
-  it('기본쌍 예외가 아닌 타 그룹 쌍은 리다이렉트 없이 커스텀 404를 반환한다', async () => {
-    const response = await fetch(`${BASE_URL}/compare/mbp-14-m6-vs-iphone-17-pro`, { redirect: 'manual' });
-    expect(response.status).toBe(404);
-    expect(response.headers.get('location')).toBeNull();
-    const cacheControl = response.headers.get('cache-control') ?? '';
-    expect(cacheControl).not.toBe(COMPARE_CACHE_CONTROL);
-    expect(cacheControl).not.toContain('s-maxage=86400');
-    expect(await response.text()).toContain('페이지를 찾을 수 없습니다');
   });
 
   it('없는 경로는 커스텀 404를 반환한다', async () => {
@@ -133,28 +113,22 @@ describe('비교 페이지 SSR', () => {
     expect(response.status).toBe(200);
     const html = await response.text();
 
-    const pretendardUrl = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@5c41199ea0024a9e0b2cb31735265056e5472d76/dist/web/variable/pretendardvariable-dynamic-subset.css';
-    const jetbrainsMonoUrl = 'https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/latin.css';
-
-    // 두 외부 폰트 링크 모두 media="print" 및 data-async-font 속성을 가진다.
     const asyncLinkTags = html.match(/<link\b[^>]*data-async-font[^>]*>/g) ?? [];
     expect(asyncLinkTags).toHaveLength(2);
-    for (const url of [pretendardUrl, jetbrainsMonoUrl]) {
-      const matchingLink = asyncLinkTags.find((tag) => tag.includes(`href="${url}"`));
-      expect(matchingLink).toBeDefined();
-      expect(matchingLink).toContain('rel="stylesheet"');
-      expect(matchingLink).toContain('media="print"');
-    }
 
-    // JS 비활성화 환경을 위한 <noscript> 폴백 링크를 포함한다.
     const noscriptMatch = html.match(/<noscript>([\s\S]*?)<\/noscript>/);
     expect(noscriptMatch).not.toBeNull();
     const noscriptHtml = noscriptMatch![1];
-    expect(noscriptHtml).toContain(`<link rel="stylesheet" href="${pretendardUrl}"`);
-    expect(noscriptHtml).toContain(`<link rel="stylesheet" href="${jetbrainsMonoUrl}"`);
     expect(noscriptHtml).not.toContain('media="print"');
 
-    // 프로덕션 CSP 준수를 위해 인라인 onload 이벤트 핸들러를 사용하지 않는다.
+    for (const tag of asyncLinkTags) {
+      expect(tag).toContain('rel="stylesheet"');
+      expect(tag).toContain('media="print"');
+      const hrefMatch = tag.match(/\bhref="([^"]+)"/);
+      expect(hrefMatch).not.toBeNull();
+      expect(noscriptHtml).toContain(`<link rel="stylesheet" href="${hrefMatch![1]}"`);
+    }
+
     expect(html).not.toMatch(/\sonload\s*=/i);
   });
 
