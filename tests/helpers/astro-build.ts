@@ -57,6 +57,15 @@ function releaseLock(): void {
  * production build once produced.
  */
 export function withProductionBuild<T>(fn: () => T): T {
+  const entryFile = path.join(distDir, 'server/entry.mjs');
+  if (
+    process.env.HONEST_FRUIT_REUSE_DIST === '1'
+    && existsSync(entryFile)
+    && existsSync(chunksDir)
+  ) {
+    return fn();
+  }
+
   acquireLock();
   try {
     const expectedStamp = String(process.ppid);

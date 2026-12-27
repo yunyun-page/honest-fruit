@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { COMPARISON_GROUPS, models, modelsById, modelsInGroup } from '../src/data/models';
 import {
-  bool, buildNewestReleaseByGroup, chipLabel, eyebrowFor, finishesText, knownDate,
+  bool, buildNewestReleaseByGroup, chipLabel, finishesText, knownDate,
   monthIndex, num, shortName, statusLabel, storageOpts, text, weightText, yesNo,
 } from '../src/lib/format';
 
@@ -25,12 +25,10 @@ test('기본 포맷터: null은 미확인, 값은 단위·로케일 표기', () 
   assert.equal(weightText({ weight_g: 171 }), '171 g');
 });
 
-test('shortName/eyebrowFor/knownDate/monthIndex', () => {
+test('shortName/knownDate/monthIndex', () => {
   assert.equal(shortName('MacBook Pro 14 M5', 'macbook'), 'Pro 14 M5');
   assert.equal(shortName('iPhone 17 Pro', 'iphone'), '17 Pro');
   assert.equal(shortName('Magic Kirby', 'accessories'), 'Magic Kirby');
-  assert.equal(eyebrowFor('01 / IDENTITY', 2), '02 / IDENTITY');
-  assert.equal(eyebrowFor('PRICING', 9), '09 / PRICING');
   assert.equal(knownDate('unknown'), '미확인');
   assert.equal(knownDate('2026-03'), '2026-03');
   assert.equal(monthIndex('2026-03'), 2026 * 12 + 2);

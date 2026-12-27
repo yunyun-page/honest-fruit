@@ -15,7 +15,7 @@ async function waitForServer(): Promise<void> {
     } catch {
       // 서버 기동 대기.
     }
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 200));
   }
   throw new Error(`dev server가 준비되지 않았습니다: ${BASE_URL}`);
 }

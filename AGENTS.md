@@ -14,7 +14,7 @@ Apple 기기의 공식 사양과 출처가 확인된 실측값을 비교하는 �
 | `src/styles/` | `#26` 분할 CSS: `base.css`(공통)+라우트별(`home.css` 등). 단일 `src/styles.css`는 폐기 |
 | `src/scripts/` | 클라이언트 스크립트(`home.ts`, `theme.ts`, `compare.ts`, `fonts.ts`, `version-toast.ts`) |
 | `src/lib/` | 비교·판정·포맷터·버전 로직(SSR/빌드 타임 공용) |
-| `tests/` | `tests/*.test.ts`(node:test)와 `tests/vitest/`(Vitest, dev 서버 필요) |
+| `tests/` | `tests/*.test.ts`(node:test: 단위·엔드포인트·프로덕션 번들)와 `tests/vitest/`(Vitest `unit`/`ssr` 프로젝트 분리, `ssr`만 dev 서버 사용) |
 | `scripts/` | 데이터 검증·OG 생성·인덱스 생성 등 빌드/유지보수 스크립트 |
 | `public/` | 정적 에셋 + `_headers`(Cloudflare 헤더 규칙) |
 
@@ -42,9 +42,9 @@ Apple 기기의 공식 사양과 출처가 확인된 실측값을 비교하는 �
 - 프로덕션 CSP는 `script-src 'self' https://static.cloudflareinsights.com`(인라인 스크립트/핸들러 금지). Vite `assetsInlineLimit: 0`으로 페이지 스크립트는 항상 외부 번들. 인라인 초기화가 필요하면 `public/theme-init.js` 같은 same-origin 정적 파일 + `<script is:inline src>`만.
 - 홈 카드는 `<button type="button" class="home-link">`(WCAG 4.1.2). 선택 뱃지는 마크업 `<span class="device-badge" data-badge>` 재사용, 없으면 지연 생성/제거. 비활성 카드는 `span.home-link.disabled`. 클릭은 `.home-groups` 위임.
 - `src/scripts/home.ts`는 최초 상호작용 시 지연 인덱스 구성·위임 클릭·정렬 메타데이터 지연 캐싱이 핵심 최적화. 회귀 테스트(`tests/home.test.ts`)가 querySelector/closest/dataset 호출 수를 단언하므로 셀렉터/탐색 구조 변경 시 같이 맞춰야 함.
-- `src/styles.css` 단일 파일은 `src/styles/` 분할로 폐기됨. 새 규칙은 `base.css`(공통 토큰) 또는 라우트별 CSS에만 추가. CSS 분할 회귀 테스트(`tests/schema-bundle.test.ts`)가 라우트별 청크·용량 상한을 단언.
+- `src/styles.css` 단일 파일은 `src/styles/` 분할로 폐기됨. 새 규칙은 `base.css`(공통 토큰) 또는 라우트별 CSS에만 추가. 프로덕션 번들 회귀 테스트(`tests/production-bundle.test.ts`)가 라우트별 CSS 청크·용량 상한을 단언.
 - `PUBLIC_SITE_URL` 미설정/예시/로컬 도메인에서 프로덕션 빌드(`astro build`)는 경고, `SITE_URL_STRICT=1`이면 실패. CI는 `SITE_URL_STRICT=1` 고정.
-- 테스트 전제: `npm test`의 `tests/schema-bundle.test.ts`는 프로덕션 `dist/server/` 청크에 zod 런타임 미포함을 단언(빌드 필요). Vitest는 `tests/vitest/global-setup.ts`로 dev 서버를 띄우고 `astro:middleware` 스텁(`tests/vitest/stubs/`)을 사용.
+- 테스트 전제: `npm test`의 `tests/production-bundle.test.ts`는 프로덕션 `dist/server/` 번들 크기·minify·세션·엣지 캐시·Zod 미포함·동적 그룹 청크·CSS 분할을 단언(`HONEST_FRUIT_REUSE_DIST=1`일 때 기존 `dist/` 재사용). Vitest `ssr` 프로젝트만 `tests/vitest/global-setup.ts`로 dev 서버를 띄우고, `unit` 프로젝트는 `astro:middleware` 스텁(`tests/vitest/stubs/`)을 사용.
 - 데이터 추가는 `src/schemas/device.ts` 스키마 → `src/data/models.ts`, 요약은 `src/data/summaries/`, 검증 기준일은 `src/data/constants.ts` 한 곳. `measured`는 숫자+단위+출처 이름+URL 필수, 없으면 `unmeasured`/`not_applicable`+사유.
 - Git: 작업 전 `git fetch` 후 upstream 동기화 확인, 커밋은 Conventional Commits(한글 메시지)로 논리 단위 분리, 푸시 후 GitHub Actions `Validate and deploy` 결과 확인.
 
