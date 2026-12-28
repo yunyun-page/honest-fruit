@@ -472,10 +472,12 @@ export function initHome(root: ParentNode = document, options: InitHomeOptions =
         dockCompare.href = `/compare/${selectedIds[0]}-vs-${selectedIds[1]}`;
         dockCompare.classList.remove('disabled');
         dockCompare.removeAttribute('aria-disabled');
+        dockCompare.removeAttribute('tabindex');
       } else {
         dockCompare.href = '/';
         dockCompare.classList.add('disabled');
         dockCompare.setAttribute('aria-disabled', 'true');
+        dockCompare.setAttribute('tabindex', '-1');
       }
     }
     if (persist) {

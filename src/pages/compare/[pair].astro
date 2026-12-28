@@ -364,12 +364,12 @@ const ogDescription = `${deviceA.name} vs ${deviceB.name}. ${verdict.headline}. 
                   <span class="key-name key-name-b">{deviceB.name}</span>
                 </div>
               </div>
-              <div class="summary-grid">
+              <div class="summary-grid" role="table" aria-label="핵심 비교 요약">
                 {mergedRows.map((row) => (
-                  <div class:list={['summary-row', row.a !== row.b && 'diff']}>
-                    <span class="summary-label">{row.label}</span>
-                    <span class="summary-value summary-value-a">{row.a}</span>
-                    <span class="summary-value summary-value-b">{row.b}</span>
+                  <div class:list={['summary-row', row.a !== row.b && 'diff']} role="row">
+                    <span class="summary-label" role="rowheader">{row.label}</span>
+                    <span class="summary-value summary-value-a" role="cell">{row.a}</span>
+                    <span class="summary-value summary-value-b" role="cell">{row.b}</span>
                   </div>
                 ))}
               </div>
