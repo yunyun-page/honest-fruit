@@ -163,14 +163,14 @@ const initialSelection = (() => {
       <p id="search-empty" class="empty-note" role="status" hidden>검색 결과가 없습니다. 모델명이나 칩 이름으로 다시 검색해 보세요.</p>
 
       <aside id="compare-dock" class="compare-dock" aria-label="선택된 비교 기기" data-initial-selection={initialSelection.join(',')} hidden>
-        <div class="dock-info">
+        <div class="dock-info" aria-live="polite">
           <span id="dock-count" class="dock-count">비교 선택 0/2</span>
           <span id="dock-pair" class="dock-pair"></span>
           <span id="dock-hint" class="dock-hint"></span>
         </div>
         <div class="dock-actions">
           <button id="dock-reset" class="dock-reset" type="button">초기화</button>
-          <a id="dock-compare" class="dock-compare disabled" href="/" aria-disabled="true">바로 비교하기</a>
+          <a id="dock-compare" class="dock-compare disabled" href="/" aria-disabled="true" tabindex="-1">바로 비교하기</a>
         </div>
       </aside>
     </main>
