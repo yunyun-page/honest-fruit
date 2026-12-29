@@ -1,0 +1,51 @@
+name: Auto-merge validated PR
+
+on:
+  workflow_run:
+    workflows: ["Validate and deploy"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Merge non-draft same-repo PR and trigger deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+        run: |
+          if [ "$HEAD_REPO" != "$REPO" ]; then
+            echo "Skipping fork PR from $HEAD_REPO"
+            exit 0
+          fi
+
+          PR_JSON="$(gh pr list --repo "$REPO" --state open --search "$HEAD_SHA" \
+            --json number,isDraft,baseRefName,headRefOid,headRepository \
+            --jq 'map(select(.headRefOid == "'"$HEAD_SHA"'" and .baseRefName == "main")) | .[0] // empty')"
+
+          if [ -z "$PR_JSON" ]; then
+            echo "No matching open PR targeting main for $HEAD_SHA"
+            exit 0
+          fi
+
+          IS_DRAFT="$(printf '%s' "$PR_JSON" | jq -r '.isDraft')"
+          PR_NUMBER="$(printf '%s' "$PR_JSON" | jq -r '.number')"
+
+          if [ "$IS_DRAFT" = "true" ]; then
+            echo "Skipping draft PR #$PR_NUMBER"
+            exit 0
+          fi
+
+          gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --delete-branch
+          gh workflow run deploy.yml --repo "$REPO" --ref main
