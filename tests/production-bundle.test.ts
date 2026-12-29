@@ -222,7 +222,7 @@ test('프로덕션 번들 통합 회귀: 크기·minify·세션·엣지 캐시·
       assert.equal(compareBundle.css.includes(selector), true, `/compare/[pair] CSS must include ${selector}`);
     }
     assert.ok(
-      compareBundle.css.indexOf('--mono-paper') < compareBundle.css.indexOf('.compare-shell'),
+      compareBundle.css.indexOf('--color-background') < compareBundle.css.indexOf('.compare-shell'),
       '/compare/[pair] CSS must place base tokens before compare rules',
     );
 

@@ -151,31 +151,32 @@ document.querySelector<HTMLButtonElement>('#download-card')?.addEventListener('c
   const rootStyle = getComputedStyle(document.documentElement);
   const token = (name: string, fallback: string) => rootStyle.getPropertyValue(name).trim() || fallback;
   const color = {
-    canvas: token('--color-canvas', '#F7F5F1'),
-    accent: token('--color-accent-strong', '#3D3D3D'),
-    ink: token('--color-ink', '#111111'),
-    muted: token('--color-ink-subtle', '#5C5C5C'),
-    line: token('--color-line-strong', '#3D3D3D'),
-    track: token('--color-bar-track', '#ECE9E3'),
-    win: token('--color-bar-win-to', '#111111'),
-    lose: token('--color-bar-lose-to', '#9A9A9A'),
+    canvas: token('--color-background', '#FFFFFF'),
+    accent: token('--color-primary', '#2563EB'),
+    ink: token('--color-foreground', '#0F172A'),
+    muted: token('--color-muted-foreground', '#475569'),
+    line: token('--color-border', '#CBD5E1'),
+    track: token('--color-bar-track', '#E2E8F0'),
+    winA: token('--color-device-a', '#1D4ED8'),
+    winB: token('--color-device-b', '#0F766E'),
+    lose: token('--color-bar-muted', '#94A3B8'),
   };
   ctx.fillStyle = color.canvas; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = color.accent; ctx.font = '700 22px sans-serif'; ctx.fillText('HONESTFRUIT', 72, 68);
+  ctx.fillStyle = color.accent; ctx.font = '700 22px monospace'; ctx.fillText('HONESTFRUIT', 72, 68);
   ctx.fillStyle = color.ink; ctx.font = '700 34px sans-serif';
   ctx.fillText(data.a, 72, 138, 500); ctx.fillText(data.b, 628, 138, 500);
-  ctx.fillStyle = color.muted; ctx.font = '700 20px sans-serif'; ctx.fillText('VS', 578, 138);
+  ctx.fillStyle = color.muted; ctx.font = '700 20px monospace'; ctx.fillText('VS', 578, 138);
   ctx.strokeStyle = color.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(72, 170); ctx.lineTo(1128, 170); ctx.stroke();
   let y = 220;
   for (const row of data.rows) {
-    ctx.fillStyle = color.accent; ctx.font = '700 16px sans-serif'; ctx.fillText(row.label, 72, y);
-    ctx.fillStyle = color.track; ctx.fillRect(72, y + 14, 500, 8); ctx.fillRect(628, y + 14, 500, 8);
-    ctx.fillStyle = row.winner === 'b' ? color.lose : color.win;
-    ctx.fillRect(72, y + 14, Math.max(1, row.aRatio * 500), 8);
-    ctx.fillStyle = row.winner === 'a' ? color.lose : color.win;
-    ctx.fillRect(628, y + 14, Math.max(1, row.bRatio * 500), 8);
-    ctx.fillStyle = color.ink; ctx.font = '600 17px sans-serif';
-    ctx.fillText(row.aText, 72, y + 44); ctx.fillText(row.bText, 628, y + 44);
+    ctx.fillStyle = color.accent; ctx.font = '700 16px monospace'; ctx.fillText(row.label, 72, y);
+    ctx.fillStyle = color.track; ctx.fillRect(72, y + 14, 500, 10); ctx.fillRect(628, y + 14, 500, 10);
+    ctx.fillStyle = row.winner === 'b' ? color.lose : color.winA;
+    ctx.fillRect(72, y + 14, Math.max(2, row.aRatio * 500), 10);
+    ctx.fillStyle = row.winner === 'a' ? color.lose : color.winB;
+    ctx.fillRect(628, y + 14, Math.max(2, row.bRatio * 500), 10);
+    ctx.fillStyle = color.ink; ctx.font = '600 17px monospace';
+    ctx.fillText(row.aText, 72, y + 46); ctx.fillText(row.bText, 628, y + 46);
     y += 68;
   }
   ctx.fillStyle = color.muted; ctx.font = '13px sans-serif';
