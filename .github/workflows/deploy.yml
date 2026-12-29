@@ -2,10 +2,6 @@ name: Validate and deploy
 
 on:
   pull_request:
-    paths-ignore:
-      - 'docs/**'
-      - 'reports/**'
-      - '**.md'
   push:
     branches: [main]
     paths-ignore:
@@ -29,14 +25,48 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Detect docs-only pull request
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "skip_build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+          if [ -z "$CHANGED" ]; then
+            echo "skip_build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          DOCS_ONLY=true
+          while IFS= read -r file; do
+            case "$file" in
+              docs/*|reports/*|*.md) ;;
+              *)
+                DOCS_ONLY=false
+                break
+                ;;
+            esac
+          done <<< "$CHANGED"
+          if [ "$DOCS_ONLY" = "true" ]; then
+            echo "Docs-only PR detected; skipping build and tests."
+          fi
+          echo "skip_build=$DOCS_ONLY" >> "$GITHUB_OUTPUT"
       - name: Set up Node.js
+        if: steps.changes.outputs.skip_build != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - name: Install locked dependencies
+        if: steps.changes.outputs.skip_build != 'true'
         run: npm ci
       - name: Restore generated OG image cache
+        if: steps.changes.outputs.skip_build != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: public/og/pairs
@@ -44,6 +74,7 @@ jobs:
           restore-keys: |
             og-pairs-
       - name: Validate data, generate OG, and build once
+        if: steps.changes.outputs.skip_build != 'true'
         env:
           # 변수 미설정 환경(포크 PR)에서도 엄격 모드 빌드가 실패하지 않도록 기본 도메인으로 폴백한다.
           # 실제 배포(main)는 저장소 변수 PUBLIC_SITE_URL을 그대로 사용한다.
@@ -51,6 +82,7 @@ jobs:
           SITE_URL_STRICT: '1'
         run: npm run build
       - name: Audit, typecheck, and test in parallel
+        if: steps.changes.outputs.skip_build != 'true'
         env:
           HONEST_FRUIT_REUSE_DIST: '1'
         run: |
