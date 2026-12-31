@@ -95,7 +95,7 @@ export const imacModels: Device[] = [
       source('Apple iMac (24-inch, M4) Tech Specs', 'https://support.apple.com/en-us/121557'),
       source('Apple Newsroom iMac with M4', URL.newsImacM4),
     ],
-    benchmarks: bench(),
+    benchmarks: { ...bench(), geekbench6_single: { status: 'measured', value: 3660, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M4-8-cores-Processor-Benchmarks-and-Specs.910075.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M4 8-cores processor page device entry (Apple iMac 24 2024, M4 8-core CPU, M4 8-core GPU, 16GB RAM)' }, geekbench6_multi: { status: 'measured', value: 14025, unit: 'points', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-M4-8-cores-Processor-Benchmarks-and-Specs.910075.0.html', tool_version: 'Geekbench 6.7.1', test_config: 'Notebookcheck Apple M4 8-cores processor page device entry (Apple iMac 24 2024, M4 8-core CPU, M4 8-core GPU, 16GB RAM)' }, },
     soc: {
       process_node_nm: 3,
       process_node_label: 'TSMC 3nm (N3E)',
