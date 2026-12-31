@@ -22,7 +22,7 @@ export type CompareModelIndexTuple = readonly [
 
 const STATUS_LABELS = ['현행', '단종 여부 미확인', '미확인'] as const;
 
-export const BUILD_VERSION = "aa001f68";
+export const BUILD_VERSION = "0923ec18";
 
 export const DEFAULT_NEWEST_RELEASE_BY_GROUP: Record<string, string> = Object.fromEntries(
   "macbook\t2026-09\nmac-mini\t2026-09\nmac-pro\t2023-06\nmac-studio\t2026-08\nimac\t2026-10\niphone\t2026-09\nipad\t2026-10\nwatch\t2025-09\nairpods\t2026-09\ndisplay\t2026-03\ntv\t2026-10\nhome\t2026-10\nvision\t2025-10\nairtag\t2026-01\naccessories\t2024-10\nsilicon\t2026-09".split('\n').map((line) => line.split('\t')),
