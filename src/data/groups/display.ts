@@ -26,5 +26,6 @@ export const displayModels: Device[] = [
     ['주사율', '60Hz'], ['가격', '$4,999 · 스탠드 별도'], ['출처', 'Apple Newsroom'], ['후속', 'Studio Display XDR (2026)'],
   ], { display: '32" 6K XDR', resolution: '6016×3384', brightness_nits: 1000, refresh_hz: 60, ports: 'USB-C · Thunderbolt', compatibility: 'Mac (Thunderbolt 3 이상)' }), {
     prices: [catalogPrice(4999, 'https://www.apple.com/newsroom/2019/06/apple-unveils-powerful-all-new-mac-pro-and-groundbreaking-pro-display-xdr/')],
+    discontinuedDate: '2026-03',
   }),
 ];

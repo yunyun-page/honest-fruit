@@ -22,11 +22,11 @@ export const tvModels: Device[] = [
   ], { chip: 'Apple A12 Bionic', connectivity: 'Wi-Fi 5 · Gigabit Ethernet · Bluetooth', display: '4K HDR', resolution: '4K HDR', audio: 'Dolby Atmos · FLAC · Dolby Digital Plus', ports: 'Gigabit Ethernet · HDMI', compatibility: 'TV (HDMI 입력)' }), { predecessorId: 'apple-tv-4k-1st-gen', prices: [catalogPrice(179, 'https://www.apple.com/newsroom/2021/04/apple-unveils-the-next-generation-of-apple-tv-4k/')] }),
   catalogDevice('apple-tv-4k-1st-gen', 'Apple TV 4K (1st generation)', 'tv', '4k', 'Apple A10 Fusion', 'A10', '2017-09', 'https://www.apple.com/apple-tv-4k/', catalogSpec('TV', [
     ...tvShared, ['칩', 'A10 Fusion'], ['용량', '32GB'], ['Wi-Fi', 'Wi-Fi 5 + Ethernet'], ['출시', '2017-09'],
-  ], { chip: 'Apple A10 Fusion', connectivity: 'Wi-Fi 5 · Gigabit Ethernet · Bluetooth', display: '4K HDR', resolution: '4K HDR', audio: 'Dolby Atmos · FLAC · Dolby Digital Plus', ports: 'Gigabit Ethernet · HDMI', compatibility: 'TV (HDMI 입력)' })),
+  ], { chip: 'Apple A10 Fusion', connectivity: 'Wi-Fi 5 · Gigabit Ethernet · Bluetooth', display: '4K HDR', resolution: '4K HDR', audio: 'Dolby Atmos · FLAC · Dolby Digital Plus', ports: 'Gigabit Ethernet · HDMI', compatibility: 'TV (HDMI 입력)', weight_g: 425 }), { discontinuedDate: '2021-04' }),
   catalogDevice('apple-tv-hd', 'Apple TV HD', 'tv', 'hd', 'Apple A8', 'A8', '2015-10', 'https://www.apple.com/apple-tv-4k/', catalogSpec('TV', [
     ['해상도', '1080p'], ['비디오', 'H.264 · H.263'], ['오디오', 'Dolby Digital 5.1'], ['포트', 'HDMI · Ethernet'], ['Wi-Fi', 'Wi-Fi 4'],
     ['리모트', 'Siri Remote'], ['용량', '32GB'], ['출처', 'Apple 공식'],
-  ], { chip: 'Apple A8', display: '1080p', resolution: '1080p', audio: 'Dolby Digital 5.1', ports: 'HDMI · Ethernet', connectivity: 'Wi-Fi 4 · Bluetooth · Ethernet', compatibility: 'TV (HDMI 입력)' })),
+  ], { chip: 'Apple A8', display: '1080p', resolution: '1080p', audio: 'Dolby Digital 5.1', ports: 'HDMI · Ethernet', connectivity: 'Wi-Fi 4 · Bluetooth · Ethernet', compatibility: 'TV (HDMI 입력)', weight_g: 425 }), { discontinuedDate: '2022-10' }),
 ];
 // 가격 출처는 스펙 페이지가 아니라 가격을 명시한 Apple 뉴스룸 발표로 연결한다(생성 시점에 명시).
 // Apple TV HD 출시 가격은 2021년 지원 문서가 아닌 Apple 뉴스룸 동시 발표 기준으로 분리 검증 중이라 등록하지 않는다.
