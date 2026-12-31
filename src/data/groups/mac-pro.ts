@@ -17,7 +17,7 @@ export const macProModels: Device[] = [
     model_identifiers: modelIds('Mac14,8', 'Mac Pro (2023)', 'https://support.apple.com/en-us/102887'),
     is_binned: false,
     release_date: '2023-06',
-    discontinued_date: null,
+    discontinued_date: '2026-03',
     predecessor_id: null,
     sources: [
       source('Apple Mac Pro 모델 식별', 'https://support.apple.com/en-us/102887'),

@@ -81,6 +81,7 @@ export function catalogDevice<G extends CatalogGroup>(
     chipTier?: Device['chip_tier'];
     prices?: Device['pricing']['prices'];
     sources?: Device['sources'];
+    discontinuedDate?: string | null;
   } = {},
 ): CatalogDeviceFor<G> {
   return {
@@ -94,7 +95,7 @@ export function catalogDevice<G extends CatalogGroup>(
     model_identifier: name,
     is_binned: false,
     release_date: releaseDate,
-    discontinued_date: null,
+    discontinued_date: options.discontinuedDate ?? null,
     predecessor_id: options.predecessorId ?? null,
     sources: options.sources ?? [catalogSource(`${name} - Apple Technical Specifications`, sourceUrl)],
     benchmarks: bench(),

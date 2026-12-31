@@ -46,7 +46,9 @@ test('statusLabel: 단종일 우선, 출시일 미확인은 단정하지 않음'
   const discontinued = models.find((m) => m.discontinued_date);
   assert.ok(discontinued);
   assert.equal(statusLabel(discontinued, models, newest), discontinued.discontinued_date);
-  const unknownRelease = models.find((m) => m.release_date === 'unknown');
+  const base = modelsById.get('magic-keyboard');
+  assert.ok(base);
+  const unknownRelease = { ...base, release_date: 'unknown' as const, discontinued_date: null };
   assert.ok(unknownRelease);
   assert.equal(statusLabel(unknownRelease, models, newest), '단종 여부 미확인');
 });
