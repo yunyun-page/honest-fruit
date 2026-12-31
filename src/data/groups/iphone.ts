@@ -269,7 +269,7 @@ export const iphoneModels: Device[] = [
     telephoto: { available: true, optical_zoom_x: 5 },
     prores_recording: '4K ProRes, ProRes RAW, 외부 저장장치 녹화 지원',
     battery_capacity_mah: { status: 'measured', value: 3582, unit: 'mAh', source_name: 'GSMArena', source_url: 'https://www.gsmarena.com/apple_iphone_16_pro-13315.php' },
-    real_battery_hours: pending('hours', REASON_BATTERY),
+    real_battery_hours: { status: 'measured', value: 16.38, unit: 'hours', source_name: 'Notebookcheck', source_url: 'https://www.notebookcheck.net/Apple-iPhone-16-Pro-smartphone-review-The-small-Pro-phone-with-the-big-display.899301.0.html', test_config: 'Notebookcheck iPhone 16 Pro review unit WiFi Websurfing 150 nits (16h 23min)', measured_at: '2024-10-10' },
     modem: 'Qualcomm Snapdragon X71',
     pricing: { prices: [usLaunch(999, URL.newsIphone16Pro)] },
     red_flags: [],
