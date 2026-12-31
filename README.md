@@ -1,8 +1,8 @@
 # HonestFruit · 정직한 과일
 
-Last updated: 2026-12-26
+Last updated: 2026-12-31
 
-Apple Silicon Mac의 공식 사양과 출처가 확인된 측정값을 비교합니다. 확인되지 않은 수치는 `미측정`으로 표시합니다.
+Apple 기기의 공식 사양과 출처가 확인된 실측값을 비교합니다. 확인되지 않은 수치는 `미측정`으로 표시합니다.
 
 핵심 기능:
 - 공식 기술 사양과 출처가 확인된 실측 벤치마크를 비교하고, 출처 미확정 값은 표시하지 않음
@@ -41,8 +41,12 @@ MacBook, Mac mini, Mac Studio, Mac Pro, iMac, iPhone, iPad, Watch, AirPods, Disp
 | `npm test` | 비교·판정 로직 단위 테스트(node:test) |
 | `npm run test:vitest` | 엔드포인트·SSR 렌더링 테스트(Vitest) |
 | `npm run generate:og` | 기본 비교쌍의 소셜 미리보기 PNG 생성(`npm run build` 전에 자동 실행, 오래된 PNG는 정리) |
+| `npm run generate:compare-index` | 비교 라우팅 인덱스(`src/data/compare-routing-index.ts`) 재생성(dev/build에서 자동 동기화) |
+| `npm run generate:icons` | 그룹 SVG 아이콘 재생성 |
+| `npm run update:identifiers` | 모델 식별자 스냅샷 갱신 |
 | `npm run fetch:images` | `src/data/models.ts` 기준으로 누락된 뉴스룸 대표 이미지만 `public/images`에 WebP로 저장(`--force` 시 기존 덮어쓰기) |
 | `npm run build` | 배포용 빌드(`prebuild`에서 데이터 검증·OG 생성 자동 실행) |
+| `npm run preview` | 프로덕션 빌드 로컬 미리보기 |
 | `npm run deploy` | 인증된 Cloudflare 계정에 배포 |
 | `npm run generate-types` | Worker 타입 생성 |
 
@@ -53,11 +57,12 @@ honest-fruit/
 ├── public/         # 정적 에셋, _headers, theme-init.js
 ├── tests/          # tests/*.test.ts(node:test), tests/vitest/(Vitest), tests/helpers/
 ├── scripts/        # validate-data, generate-og, generate-compare-index 등 빌드/유지보수
-└── docs/           # 운영 런북(RUNBOOK.md)
+├── design-system/  # Stitch 생성 디자인 시스템(MASTER.md, 페이지별 override)
+└── docs/           # 운영 런북(RUNBOOK.md)·기획 의도(PLANNING.md)
 ```
 
 ## 배포
-GitHub Actions는 PR에서 Astro 검사와 Cloudflare용 빌드를 실행합니다. `main`에 push하거나 workflow를 수동 실행하면 Cloudflare Workers에 배포합니다(`Validate and deploy` 워크플로우: validate → deploy, 배포 job은 `main` push/manual 전용).
+PR가 열리면 `Validate and deploy` 워크플로우의 `validate` 잡이 검사·테스트·빌드를 실행합니다(`docs/`·`reports/`·`**.md` 전용 PR은 빌드·테스트를 생략해 즉시 통과). 검증 통과 후 `auto-merge.yml`이 같은 저장소의 non-draft PR(`main` base)을 squash merge하고 브랜치를 삭제하며, `deploy.yml`의 `deploy` 잡이 `main` push·manual 전용으로 Cloudflare Workers에 배포합니다. Draft PR은 자동 머지되지 않습니다.
 
 GitHub 저장소의 **Settings → Secrets and variables → Actions**에 다음 Repository secrets를 등록하세요.
 - `CLOUDFLARE_ACCOUNT_ID`
