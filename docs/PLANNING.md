@@ -22,7 +22,7 @@ Apple 기기의 **공식 사양**과 **출처가 확인된 실측값(벤치마�
 
 ### 2.0 Stitch 성능·보안 PR 단계 (2026-12-21~26)
 
-[PR #1~#28](https://github.com/yunyun-page/honest-fruit/pulls?q=is%3Apr)은 Stitch 자동화(jm0/jm1)의 성능·보안·CSP PR 뭉치(캐시 헤더·SRI·HSTS·프리렌더·SVG 인라인·지연 슬롯 등). PR 코멘트에서 반복된 CI 실패 원인은 `domutils <=4.0.2` high advisory(`overrides`로 해결)와 `tests/schema-bundle.test.ts` 청크 단정 구식화였고, 이는 12-27 감사의 Top 항목과 PR #29로 이어짐. 개발자(qqeew1234)는 대체된 PR #23/#24를 직접 "Superseded by #28" 코멘트와 함께 닫아 **중복 PR 정리 의도**를 보임.
+[PR #1~#28](https://github.com/yunyun-page/honest-fruit/pulls?q=is%3Apr)은 단일 Stitch Loop 세션(`6dc35798…bef80`, 사용자 발화 `@qqeew1234` 1회로 시작, footer "initiated by user")의 perf·보안·CI 자동화 뭉치. PR 코멘트에서 반복된 CI 실패 원인은 `domutils <=4.0.2` high advisory(`overrides`로 해결)와 `tests/schema-bundle.test.ts` 청크 단정 구식화였고, 이는 12-27 감사의 Top 항목과 PR #29로 이어짐. 개발자(qqeew1234)는 대체된 PR #23/#24를 직접 "Superseded by #28" 코멘트와 함께 닫아 **빌드타임 선계산·런타임 import 제거 방향을 직접 지정하고 중복 PR을 정리**하는 의도를 보임.
 
 ### 2.1 정리·감사 단계 (2026-12-26~27): "멈춘 작업 처리 + 전수 감사"
 
@@ -58,6 +58,17 @@ Apple 기기의 **공식 사양**과 **출처가 확인된 실측값(벤치마�
 5. 인라인 스크립트/핸들러 금지 CSP 유지, 페이지 스크립트는 외부 번들(`assetsInlineLimit: 0`).
 6. 테스트 하니스 포트 의존 회피: dev 서버 백그라운드 포트 전환 문제 → 임시 포트 복사본 실행 후 삭제(세션 17279e29).
 
+### 3.1 PR 단계(#1~#34)에서 반복 확인된 불변 원칙
+
+- **Strict CSP 불변**: `script-src 'self' https://static.cloudflareinsights.com`, `'unsafe-inline'` 절대 금지(#4 parity 테스트, #5 inline handler 금지, #14/#32 "CSP 변경 없음").
+- **제3자 자원 SRI+immutable pin**: jsDelivr Pretendard/JetBrains Mono commit SHA+sha384+crossorigin anonymous(#7), #32 Fira 재고정.
+- **보안 헤더 단일 진실 공급원**: `public/_headers`와 `src/middleware.ts` export 단일화 + drift parity 테스트(#4/#14/#19), middleware가 Cache-Control을 덮어쓰지 않음(#1).
+- **Cache-Control 계층화**: SSR 200 compare `max-age=300 s-maxage=86400 SWR=604800`(404/302 제외 #1) / prerender 계층(#14) / `/_astro/*` immutable 1년 / unhashed 이미지 bounded non-immutable(#19) / `/version.json` 항상 재검증(#10/#19).
+- **CI 공급망·격리**: Actions SHA pin+`persist-credentials: false`+Dependabot(#6,#15~17) / validate→deploy gate, deploy는 main push+manual+`environment: production`만(#6,#18) / 자동머지 파이프라인(#33,#34).
+- **정량 예산+parity-first**: 모든 perf PR에 before/after 수치와 예산 회귀 테스트(SSR 번들 ≤700KB #27, 라우트별 CSS 예산 #26, 그룹 청크 #28), HTML byte-for-byte 동일(#27), ARIA role 보존(#21), 공개 `/models.json` write-only 스키마 12필드 보존(#29).
+- **CI 선행 실패는 scope 밖**: PR 코멘트에서 반복 "no commits pushed" 원칙(#18/#20/#22/#27) — 선행 실패(domutils audit, 구식 청크 단언, SQLITE_BUSY race)는 별도 fix로 분리해 #21/#25/#28에서 해소.
+- **접근성 검증 라운드**: WCAG AA 4.5:1 수치 검증(#32 accent 6.47:1), focus-visible 2px(#32) + #30 검수, ARIA 표 구조/keyboard(#30,#31), reduced-motion, 반응형 375/640/900px+(#32).
+
 ---
 
 ## 4. 데이터 기획 의도
@@ -75,6 +86,9 @@ Apple 기기의 **공식 사양**과 **출처가 확인된 실측값(벤치마�
 3. **홈 독 localStorage 복원**(Track C-3)은 `5e99804`로 수정 완료(키 통일·우선순위), 회귀 테스트 `tests/home.test.ts:810` 존재.
 4. CHANGELOG Known Issues 잔류: ARIA `aria-disabled`(S2-02), 404 canonical(S4-04), 법무 고지 페이지 부재(S4-05), HSTS 엣지 drift(S4-06), www 호스트 DNS(S7-02), Cloudflare 에지 인라인 스크립트 CSP(S7-03), OG PNG 캐시 정책(S5-01), 브라우저 E2E 부재(S3-03), 의존성 audit high(S4-02) 등.
 5. `origin/stitch/pr-assets`는 PR 스크린샷 보존 목적이라면 삭제 금지(감사 Part A-1 확인 필요 항목).
+6. **잔류 경고/힌트**: `validate:data` 경고 13건·`astro check` hint 1건이 #29/#31 검증에서 "기존과 동일"로 잔류(단종일 미확인 데이터 등).
+7. **포트 충돌 근본 해결 부재**: #31 검증의 Vibe 호스트 4399 포트 점유는 임시 4401 복사본 workaround로만 처리, 근본 충돌 해결은 미언급.
+8. **PR #6 Deployment Note 조건**: merge 전 `production` Environment secret 구성·체크명 `validate` 갱신 필요 조건이 당시 미조치였으나 이후 #33 env 기반 파이프라인으로 이행 완료.
 
 ---
 
